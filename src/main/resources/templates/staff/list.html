@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Управление сотрудниками</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Заголовок страницы -->
+    <div class="page-header-gradient">
+        <div class="page-header-content">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2">
+                        <span class="bg-white text-dark px-3 py-1 rounded-3 me-2">👥</span>
+                        Управление сотрудниками
+                    </h1>
+                    <p class="lead mb-0 opacity-90">
+                        Добавление, редактирование и удаление информации о сотрудниках цирка
+                    </p>
+                </div>
+                <a th:href="@{/dashboard}" class="btn btn-light btn-lg px-4">
+                    <i class="bi bi-house-door me-2"></i>На главную
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель статистики - исправлено -->
+    <div class="row mb-4 g-3">
+        <div class="col-md-3 col-sm-6">
+            <div class="circus-stat-card p-3 text-center h-100">
+                <div class="display-6 mb-2">👥</div>
+                <h4 class="mb-1" th:text="${staffList.size()}">0</h4>
+                <small class="text-muted">Всего сотрудников</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="circus-stat-card p-3 text-center h-100">
+                <div class="display-6 mb-2">👔</div>
+                <h4 class="mb-1" th:text="${positions.size()}">0</h4>
+                <small class="text-muted">Должностей в системе</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="circus-stat-card p-3 h-100">
+                <h6 class="fw-semibold mb-3">
+                    <i class="bi bi-info-circle text-primary me-2"></i>
+                    Руководство к пользованию
+                </h6>
+                <div class="small">
+                    <i class="bi bi-person-plus text-success me-1"></i>
+                    Добавляйте новых сотрудников цирка через форму ниже
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="circus-stat-card p-3 h-100">
+                <h6 class="fw-semibold mb-3">
+                    <i class="bi bi-search text-warning me-2"></i>
+                    Поиск сотрудников
+                </h6>
+                <div class="small">
+                    <i class="bi bi-funnel text-info me-1"></i>
+                    Используйте поиск для быстрого нахождения по ФИО или должности
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма добавления нового сотрудника -->
+    <div class="circus-card mb-5">
+        <div class="circus-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="mb-0">
+                        <i class="bi bi-person-plus circus-icon"></i>
+                        Добавить нового сотрудника
+                    </h3>
+                    <p class="mb-0 opacity-90">
+                        Заполните форму для создания новой записи о сотруднике
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4">
+            <form th:action="@{/staff/add}" method="post" th:object="${staff}" id="addStaffForm">
+                <!-- Первая строка: ФИО -->
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-person-badge text-primary me-2"></i>
+                                Фамилия *
+                            </label>
+                            <input type="text"
+                                   class="form-control circus-form-control"
+                                   th:field="*{lastName}"
+                                   placeholder="Иванов"
+                                   required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-person text-primary me-2"></i>
+                                Имя *
+                            </label>
+                            <input type="text"
+                                   class="form-control circus-form-control"
+                                   th:field="*{firstName}"
+                                   placeholder="Иван"
+                                   required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-person-vcard text-primary me-2"></i>
+                                Отчество
+                            </label>
+                            <input type="text"
+                                   class="form-control circus-form-control"
+                                   th:field="*{middleName}"
+                                   placeholder="Иванович">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Вторая строка: Должность и кнопка -->
+                <div class="row g-4 mt-0">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-briefcase text-success me-2"></i>
+                                Должность *
+                            </label>
+                            <select name="positionId"
+                                    class="form-control circus-form-control"
+                                    style="height: 48px;"
+                                    required>
+                                <option value="">Выберите должность...</option>
+                                <option th:each="position : ${positions}"
+                                        th:value="${position.id}"
+                                        th:text="${position.name} + ' (' + ${#numbers.formatDecimal(position.salary, 0, 'COMMA', 2, 'POINT')} + ' ₽)'">
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" style="visibility: hidden;">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Действие
+                            </label>
+                            <button type="submit" class="btn circus-btn-primary w-100" style="height: 48px;">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                Добавить сотрудника
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список сотрудников -->
+    <div class="circus-card">
+        <div class="circus-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="mb-0">
+                        <i class="bi bi-list-stars text-purple circus-icon"></i>
+                        Список сотрудников
+                    </h3>
+                    <p class="mb-0 opacity-90">
+                        Управление существующими сотрудниками цирка
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4">
+            <div th:if="${staffList.empty}" class="text-center py-5">
+                <i class="bi bi-emoji-frown display-1 text-muted mb-3"></i>
+                <h5 class="text-muted">Цирковая арена пустует!</h5>
+                <p class="text-muted mb-0">Добавьте первого сотрудника для начала работы</p>
+            </div>
+
+            <div th:unless="${staffList.empty}">
+                <div class="search-box mb-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text"
+                               class="form-control circus-search"
+                               id="searchStaff"
+                               placeholder="Найти по ФИО или должности..."
+                               onkeyup="searchTable('searchStaff', 'staffTable')">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover circus-table mb-0" id="staffTable">
+                        <thead>
+                        <tr>
+                            <th width="60" class="text-center">#</th>
+                            <th onclick="toggleSort(1, 'staffTable', false, event)"
+                                style="cursor: pointer;">
+                                ФИО сотрудника
+                                <i class="bi bi-arrow-down-up ms-1"></i>
+                            </th>
+                            <th width="200">Должность</th>
+                            <th width="150">Зарплата</th>
+                            <th width="200" class="text-center">Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="staff, stat : ${staffList}" class="staff-row">
+                            <td class="text-center text-muted fw-bold">
+                                <span class="circus-badge" th:text="${stat.count}"></span>
+                            </td>
+                            <td class="staff-name"> <!-- ЭТОТ КЛАСС -->
+                                <strong th:text="${staff.lastName + ' ' + staff.firstName}"></strong>
+                                <div th:if="${staff.middleName}" class="text-muted small" th:text="${staff.middleName}"></div>
+                                <div class="text-muted small mt-1">
+                                    ID: <code th:text="${staff.id}"></code>
+                                </div>
+                            </td>
+                            <td class="staff-position"> <!-- И ЭТОТ КЛАСС -->
+                                <span class="text-dark" th:text="${staff.position.name}"></span>
+                            </td>
+                            <td> <!-- Зарплата - без класса -->
+                                <span class="fw-bold text-success"
+                                      th:text="${#numbers.formatDecimal(staff.position.salary, 0, 'COMMA', 2, 'POINT') + ' ₽'}">
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex flex-column gap-2">
+                                    <a th:href="@{/staff/edit/{id}(id=${staff.id})}"
+                                       class="btn circus-btn-warning w-100">
+                                        <i class="bi bi-pencil me-2"></i>
+                                        Изменить
+                                    </a>
+                                    <form th:action="@{/staff/delete/{id}(id=${staff.id})}" method="post" style="display: inline;">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                        <button type="submit" class="btn circus-btn-danger w-100"
+                                                onclick="return confirmDelete('Удалить сотрудника «[[${staff.name}]]»?')">
+                                            <i class="bi bi-trash me-2"></i> Удалить
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Стили как в manage.html */
+    .circus-stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        height: 100%;
+    }
+
+    .circus-stat-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--circus-yellow);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .search-box {
+        min-width: 250px;
+    }
+
+    .circus-search {
+        border: 2px solid var(--circus-yellow);
+        border-radius: 10px;
+        padding: 10px 15px;
+        transition: all 0.3s;
+    }
+
+    .circus-search:focus {
+        border-color: var(--circus-red);
+        box-shadow: 0 0 0 0.25rem rgba(255, 56, 96, 0.25);
+    }
+
+    /* Стили таблицы как в manage.html */
+    .circus-table {
+        --bs-table-bg: transparent;
+        --bs-table-striped-bg: rgba(0, 0, 0, 0.05);
+        --bs-table-hover-bg: rgba(255, 221, 87, 0.1);
+    }
+
+    .circus-table thead th {
+        background: var(--circus-blue) !important;
+        color: white !important;
+        border: none !important;
+        font-weight: 600;
+        padding: 15px;
+        vertical-align: middle;
+        font-size: 1rem;
+        position: relative;
+    }
+
+    .circus-table thead th:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 10%;
+        right: 10%;
+        height: 3px;
+        background: var(--circus-yellow);
+        border-radius: 3px;
+    }
+
+    .circus-table thead th i.bi {
+        color: white !important;
+        opacity: 0.7;
+        transition: opacity 0.2s;
+    }
+
+    .circus-table tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .circus-table tbody tr:hover {
+        background-color: rgba(255, 221, 87, 0.1);
+        transform: translateX(5px);
+    }
+
+    .circus-table tbody td {
+        padding: 12px 15px;
+        vertical-align: middle;
+        border-bottom: 1px solid #eee;
+    }
+
+    /* Для равномерного распределения карточек статистики */
+    @media (max-width: 768px) {
+        .row.g-3 {
+            margin-left: -0.5rem;
+            margin-right: -0.5rem;
+        }
+
+        .col-sm-6 {
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+    }
+</style>
+
+<script>
+    // Функция поиска по всем столбцам таблицы - ТОЧНО КАК В MANAGE
+    function searchTable(searchInputId, tableId) {
+        const input = document.getElementById(searchInputId);
+        const filter = input.value.toUpperCase();
+        const table = document.getElementById(tableId);
+
+        if (!table) return;
+
+        const rows = table.querySelectorAll('tbody tr');
+
+        rows.forEach(row => {
+            // Используем классы из HTML
+            const nameCell = row.querySelector('.staff-name');
+            const positionCell = row.querySelector('.staff-position');
+
+            let display = false;
+
+            // Проверяем ФИО
+            if (nameCell) {
+                const nameText = nameCell.textContent || nameCell.innerText;
+                if (nameText.toUpperCase().includes(filter)) {
+                    display = true;
+                }
+            }
+
+            // Проверяем должность (если не нашли по ФИО)
+            if (!display && positionCell) {
+                const positionText = positionCell.textContent || positionCell.innerText;
+                if (positionText.toUpperCase().includes(filter)) {
+                    display = true;
+                }
+            }
+
+            row.style.display = display ? '' : 'none';
+        });
+    }
+
+    // Анимация при загрузке - ОСТАВЬ ТОЛЬКО ЭТО
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🎪 Страница управления сотрудниками загружена!');
+
+        // Добавляем класс spotlight к карточкам
+        const cards = document.querySelectorAll('.circus-card');
+        cards.forEach((card, index) => {
+            card.classList.add('spotlight');
+
+            // Убираем spotlight с задержкой для каждой карточки
+            setTimeout(() => {
+                card.classList.remove('spotlight');
+            }, 1000 + (index * 500));
+        });
+    });
+
+    // Подтверждение удаления
+    function confirmDelete(message) {
+        return confirm(message || 'Вы уверены, что хотите удалить эту запись?');
+    }
+</script>
+</body>
+</html>

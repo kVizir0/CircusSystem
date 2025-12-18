@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Редактирование должности</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Заголовок страницы -->
+    <div class="page-header-gradient">
+        <div class="page-header-content">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2">
+                        <span class="bg-white text-dark px-3 py-1 rounded-3 me-2">👔</span>
+                        Редактирование должности
+                    </h1>
+                    <p class="lead mb-0 opacity-90">
+                        Изменение информации о должности в цирке
+                    </p>
+                </div>
+                <a th:href="@{/positions}" class="btn btn-light btn-lg px-4">
+                    <i class="bi bi-arrow-left me-2"></i>Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма редактирования -->
+    <div class="circus-card">
+        <div class="circus-header">
+            <h5 class="mb-0">
+                <i class="bi bi-magic circus-icon"></i>
+                Основная информация
+            </h5>
+        </div>
+        <div class="p-4">
+            <form th:action="@{/positions/update/{id}(id=${position.id})}"
+                  method="post"
+                  th:object="${position}">
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-star-fill text-warning me-2"></i>
+                                Название должности *
+                            </label>
+                            <input type="text"
+                                   class="form-control circus-search"
+                                   id="name"
+                                   th:field="*{name}"
+                                   placeholder="Например: Воздушный гимнаст, Клоун, Дрессировщик"
+                                   required>
+                            <div class="form-text mt-1">
+                                <i class="bi bi-lightbulb"></i>
+                                Текущее: <span class="current-value" th:text="${position.name}"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-cash-stack text-success me-2"></i>
+                                Заработная плата *
+                            </label>
+                            <div class="input-group">
+                                <input type="number"
+                                       step="0.01"
+                                       class="form-control circus-search"
+                                       id="salary"
+                                       th:field="*{salary}"
+                                       placeholder="50000"
+                                       min="0"
+                                       required>
+                                <span class="input-group-text bg-warning fw-bold">💰 ₽</span>
+                            </div>
+                            <div class="form-text mt-1">
+                                <i class="bi bi-gem"></i>
+                                Текущая: <span class="current-value"
+                                               th:text="${#numbers.formatDecimal(position.salary, 0, 'COMMA', 2, 'POINT') + ' ₽'}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                    <button type="submit" class="btn circus-btn-primary px-5 py-2 fw-bold">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Сохранить изменения
+                    </button>
+                    <a th:href="@{/positions}" class="btn circus-btn-info px-4">
+                        <i class="bi bi-x-circle me-2"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Карточка с текущей информацией -->
+    <div class="circus-card mt-4">
+        <div class="circus-header">
+            <h5 class="mb-0">
+                <i class="bi bi-info-circle"></i>
+                Информация для справки
+            </h5>
+        </div>
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="circus-stat-card p-3">
+                        <div class="row small">
+                            <div class="col-md-6 mb-2">
+                                <i class="bi bi-check-circle text-success me-1"></i>
+                                Изменения вступят в силу сразу после сохранения
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <i class="bi bi-exclamation-triangle text-warning me-1"></i>
+                                Удаление должности возможно только если на ней нет сотрудников
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Анимация при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🎪 Страница редактирования должности загружена!');
+
+        // Добавляем spotlight к форме
+        const formCard = document.querySelector('.circus-card');
+        if (formCard) {
+            formCard.classList.add('spotlight');
+
+            // Убираем spotlight после 5 секунд
+            setTimeout(() => {
+                formCard.classList.remove('spotlight');
+            }, 5000);
+        }
+
+        // Добавляем анимацию к важным кнопкам
+        const saveButton = document.querySelector('.circus-btn-primary');
+        const deleteButton = document.querySelector('.circus-btn-danger');
+
+        if (saveButton) saveButton.classList.add('confetti');
+        if (deleteButton) deleteButton.classList.add('confetti');
+    });
+</script>
+</body>
+</html>

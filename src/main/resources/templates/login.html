@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход в систему</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            background: linear-gradient(135deg,
+                #ff3860 0%,     /* Красный */
+                #ffdd57 25%,    /* Желтый */
+                #3273dc 50%,    /* Синий */
+                #b86bff 75%,    /* Фиолетовый */
+                #ff3860 100%    /* Красный */
+            );
+            background-size: 400% 400%;
+            animation: circus-gradient 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes circus-gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .circus-login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .circus-login-header {
+            background: linear-gradient(90deg, #ff3860, #ffdd57);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .circus-login-header::before {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+
+        .circus-login-body {
+            padding: 40px;
+        }
+
+        .form-control:focus {
+            border-color: #ff3860;
+            box-shadow: 0 0 0 0.25rem rgba(255, 56, 96, 0.25);
+        }
+
+        .btn-circus-login {
+            background: linear-gradient(45deg, #ff3860, #ffdd57);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px;
+            width: 100%;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-circus-login:hover {
+            background: linear-gradient(45deg, #ffdd57, #ff3860);
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(255, 56, 96, 0.4);
+            color: white;
+        }
+
+        .circus-alert {
+            border-radius: 10px;
+            border: none;
+        }
+
+        /* Стили для кнопки показа пароля */
+        .password-toggle-btn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 5px 10px;
+            z-index: 10;
+            transition: color 0.2s;
+        }
+
+        .password-toggle-btn:hover {
+            color: #ff3860;
+        }
+
+        .password-input-group {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="circus-login-card">
+                <div class="circus-login-header">
+                    <i class="bi bi-house-door-fill" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                    <h1>Цирковая система</h1>
+                    <p class="mb-0">Вход в систему управления</p>
+                </div>
+
+                <div class="circus-login-body">
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-4">
+                            <label for="username" class="form-label">
+                                <i class="bi bi-person-fill"></i> Логин
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="username"
+                                   name="username"
+                                   placeholder="Введите ваш логин"
+                                   required
+                                   autofocus>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label">
+                                <i class="bi bi-key-fill"></i> Пароль
+                            </label>
+                            <div class="password-input-group">
+                                <input type="password"
+                                       class="form-control"
+                                       id="password"
+                                       name="password"
+                                       placeholder="Введите ваш пароль"
+                                       required>
+                                <button type="button"
+                                        class="password-toggle-btn"
+                                        id="togglePassword"
+                                        aria-label="Показать/скрыть пароль">
+                                    <i class="bi bi-eye" id="toggleIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Сообщения об ошибках -->
+                        <div th:if="${param.error}" class="alert alert-danger circus-alert" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            Неверный логин или пароль
+                        </div>
+
+                        <div th:if="${param.logout}" class="alert alert-success circus-alert" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Вы успешно вышли из системы
+                        </div>
+
+                        <button type="submit" class="btn btn-circus-login mb-4">
+                            <i class="bi bi-box-arrow-in-right"></i> Войти
+                        </button>
+
+                        <div class="text-center">
+                            <p class="text-muted small">
+                                <i class="bi bi-shield-fill"></i> Ваши данные защищены
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Футер -->
+            <div class="text-center mt-4">
+                <p class="text-white mb-0">
+                    © 2025 Цирковая система управления
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const toggleIcon = document.getElementById('toggleIcon');
+
+        if (togglePassword && passwordInput) {
+            togglePassword.addEventListener('click', function() {
+                // Переключаем тип поля ввода
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+
+                // Меняем иконку
+                if (type === 'text') {
+                    toggleIcon.classList.remove('bi-eye');
+                    toggleIcon.classList.add('bi-eye-slash');
+                    togglePassword.setAttribute('aria-label', 'Скрыть пароль');
+                } else {
+                    toggleIcon.classList.remove('bi-eye-slash');
+                    toggleIcon.classList.add('bi-eye');
+                    togglePassword.setAttribute('aria-label', 'Показать пароль');
+                }
+            });
+
+            // Добавляем обработку клавиши Enter на поле пароля
+            passwordInput.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    // Ищем форму и отправляем её
+                    const form = this.closest('form');
+                    if (form) form.submit();
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

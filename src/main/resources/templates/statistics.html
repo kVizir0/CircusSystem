@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Статистика системы</title>
+    <style>
+        .circus-stat-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .circus-stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--circus-yellow);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card-admin {
+            border-left: 4px solid var(--circus-red);
+        }
+
+        .stat-card-personnel {
+            border-left: 4px solid var(--circus-blue);
+        }
+
+        .stat-card-planner {
+            border-left: 4px solid var(--circus-purple);
+        }
+
+        .role-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+        }
+
+        .chart-container {
+            height: 300px;
+            width: 100%;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <!-- Заголовок страницы -->
+    <div class="page-header-gradient">
+        <div class="page-header-content">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2">
+                        <span class="bg-white text-dark px-3 py-1 rounded-3 me-2">📊</span>
+                        Статистика системы
+                    </h1>
+                    <p class="lead mb-0 opacity-90">
+                        Аналитические данные для
+                        <span sec:authorize="hasRole('ADMIN')" class="badge bg-danger">Администратора</span>
+                        <span sec:authorize="hasRole('MANAGER_PERSONNEL')" class="badge bg-success">Менеджера по персоналу</span>
+                        <span sec:authorize="hasRole('MANAGER_PLANNER')" class="badge bg-warning">Менеджера-планировщика</span>
+                    </p>
+                </div>
+                <a th:href="@{/dashboard}" class="btn btn-light btn-lg px-4">
+                    <i class="bi bi-house-door me-2"></i>На главную
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель быстрого доступа -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h3 class="mb-0">
+                        <i class="bi bi-speedometer2 circus-icon"></i>
+                        Обзор статистики
+                    </h3>
+                    <p class="mb-0 opacity-90 mt-2">
+                        <span th:text="'Пользователь: ' + ${username}"></span>
+                        | <span th:text="${#temporals.format(#temporals.createNow(), 'dd.MM.yyyy HH:mm')}"></span>
+                    </p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <span class="circus-badge bg-light text-dark fs-6 px-3 py-2">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <span th:text="'Роль: ' + ${isAdmin ? 'Администратор' : (isManagerPersonnel ? 'Менеджер по персоналу' : 'Менеджер-планировщик')}"></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Общая диаграмма для всех -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <h5><i class="bi bi-bar-chart"></i> 📊 Общая статистика системы</h5>
+        </div>
+        <div class="p-4">
+            <div id="overallChart" class="chart-container"></div>
+        </div>
+    </div>
+
+    <!-- Секция для администратора -->
+    <div sec:authorize="hasRole('ADMIN')">
+        <div class="circus-card mb-5">
+            <div class="circus-header">
+                <h3 class="mb-0">
+                    <i class="bi bi-shield-check text-danger circus-icon"></i>
+                    Статистика администратора
+                </h3>
+                <p class="mb-0 opacity-90">
+                    Управление системой, должностями и учетными записями
+                </p>
+            </div>
+            <div class="p-4">
+                <!-- Карточки статистики -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-admin position-relative">
+                            <span class="role-badge badge bg-danger">ADMIN</span>
+                            <div class="stat-icon text-danger">👔</div>
+                            <div class="stat-number text-danger" th:text="${stats.get('positions') ?: 0}">0</div>
+                            <div class="stat-label">Должностей в системе</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-admin position-relative">
+                            <span class="role-badge badge bg-danger">ADMIN</span>
+                            <div class="stat-icon text-danger">🔐</div>
+                            <div class="stat-number text-danger" th:text="${stats.get('usersWithAccounts') ?: 0}">0</div>
+                            <div class="stat-label">Всего учетных записей</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-admin position-relative">
+                            <span class="role-badge badge bg-danger">ADMIN</span>
+                            <div class="stat-icon text-warning">🚫</div>
+                            <div class="stat-number text-warning" th:text="${stats.get('adminWithoutAccounts') ?: 0}">0</div>
+                            <div class="stat-label">Без доступа</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-admin position-relative">
+                            <span class="role-badge badge bg-danger">ADMIN</span>
+                            <div class="stat-icon text-success">💰</div>
+                            <div class="stat-number text-success" th:text="${stats.get('maxSalary') ?: '0'} + ' ₽'"></div>
+                            <div class="stat-label">Максимальная зарплата</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ОДНА диаграмма - распределение персонала -->
+                <div class="row mt-4">
+                    <div class="col-md-8 offset-md-2">
+                        <div class="chart-container">
+                            <div id="adminStaffChart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Секция для менеджера по персоналу -->
+    <div sec:authorize="hasRole('MANAGER_PERSONNEL')">
+        <div class="circus-card mb-5">
+            <div class="circus-header">
+                <h3 class="mb-0">
+                    <i class="bi bi-people-fill text-success circus-icon"></i>
+                    Статистика по персоналу
+                </h3>
+                <p class="mb-0 opacity-90">
+                    Анализ сотрудников и распределение по должностям
+                </p>
+            </div>
+            <div class="p-4">
+                <!-- Карточки статистики -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-personnel position-relative">
+                            <span class="role-badge badge bg-success">PERSONNEL</span>
+                            <div class="stat-icon text-success">👥</div>
+                            <div class="stat-number text-success" th:text="${stats.get('totalStaff') ?: 0}">0</div>
+                            <div class="stat-label">Всего сотрудников</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-personnel position-relative">
+                            <span class="role-badge badge bg-success">PERSONNEL</span>
+                            <div class="stat-icon text-warning">🎭</div>
+                            <div class="stat-number text-warning" th:text="${stats.get('performersCount') ?: 0}">0</div>
+                            <div class="stat-label">Артистов</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-personnel position-relative">
+                            <span class="role-badge badge bg-success">PERSONNEL</span>
+                            <div class="stat-icon text-info">📊</div>
+                            <div class="stat-number text-info" th:text="${stats.get('positionsCount') != null ? stats.get('positionsCount') : 0}">0</div>
+                            <div class="stat-label">Разных должностей</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-personnel position-relative">
+                            <span class="role-badge badge bg-success">PERSONNEL</span>
+                            <div class="stat-icon text-success">💰</div>
+                            <div class="stat-number text-success" th:text="${stats.get('maxSalary') != null ? #numbers.formatDecimal(stats.get('maxSalary'), 0, 'COMMA', 2, 'POINT') + ' ₽' : '0 ₽'}">0 ₽</div>
+                            <div class="stat-label">Максимальная зарплата</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Диаграммы для менеджера по персоналу -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <div id="personnelSalaryChart"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <div id="personnelDistributionChart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Секция для менеджера-планировщика -->
+    <div sec:authorize="hasRole('MANAGER_PLANNER')">
+        <div class="circus-card mb-5">
+            <div class="circus-header">
+                <h3 class="mb-0">
+                    <i class="bi bi-calendar-event text-warning circus-icon"></i>
+                    Статистика по планированию
+                </h3>
+                <p class="mb-0 opacity-90">
+                    Анализ номеров, представлений и загрузки артистов
+                </p>
+            </div>
+            <div class="p-4">
+                <!-- Карточки статистики -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-planner position-relative">
+                            <span class="role-badge badge bg-warning">PLANNER</span>
+                            <div class="stat-icon text-warning">🎭</div>
+                            <div class="stat-number text-warning" th:text="${stats.get('numbers') ?: 0}">0</div>
+                            <div class="stat-label">Номеров в репертуаре</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-planner position-relative">
+                            <span class="role-badge badge bg-warning">PLANNER</span>
+                            <div class="stat-icon text-success">🎪</div>
+                            <div class="stat-number text-success" th:text="${stats.get('performances') ?: 0}">0</div>
+                            <div class="stat-label">Представлений</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-planner position-relative">
+                            <span class="role-badge badge bg-warning">PLANNER</span>
+                            <div class="stat-icon text-info">👥</div>
+                            <div class="stat-number text-info" th:text="${stats.get('totalPerformersInNumbers') ?: 0}">0</div>
+                            <div class="stat-label">Артистов задействовано</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="circus-stat-card p-4 text-center stat-card-planner position-relative">
+                            <span class="role-badge badge bg-warning">PLANNER</span>
+                            <div class="stat-icon text-primary">📊</div>
+                            <div class="stat-number text-primary" th:text="${stats.get('avgPerformersPerNumber') ?: 0}"></div>
+                            <div class="stat-label">Среднее артистов в номере</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Диаграммы для планировщика -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <div id="plannerNumbersChart"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <div id="plannerPerformancesChart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Общая сводка -->
+    <div class="circus-card">
+        <div class="circus-header">
+            <h3 class="mb-0">
+                <i class="bi bi-clock-history circus-icon"></i>
+                Историческая справка
+            </h3>
+        </div>
+        <div class="p-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="bi bi-lightbulb text-warning me-2"></i>Интересные факты</h5>
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <span sec:authorize="hasRole('ADMIN')">
+                                Система позволяет управлять <strong th:text="${stats.get('positions') ?: 0}"></strong> должностями
+                            </span>
+                            <span sec:authorize="hasRole('MANAGER_PERSONNEL')">
+                                В цирке работает <strong th:text="${stats.get('totalStaff') ?: 0}"></strong> сотрудников
+                            </span>
+                            <span sec:authorize="hasRole('MANAGER_PLANNER')">
+                                В репертуаре <strong th:text="${stats.get('numbers') ?: 0}"></strong> номеров для шоу
+                            </span>
+                        </div>
+                        <div class="list-group-item">
+                            <i class="bi bi-graph-up text-primary me-2"></i>
+                            <span sec:authorize="hasRole('ADMIN')">
+                                Максимальная зарплата: <strong th:text="${stats.get('maxSalary') ?: '0'} + ' ₽'"></strong>
+                            </span>
+                            <span sec:authorize="hasRole('MANAGER_PERSONNEL')">
+                                <strong th:text="${stats.get('performersCount') ?: 0}"></strong> артистов создают магию шоу
+                            </span>
+                            <span sec:authorize="hasRole('MANAGER_PLANNER')">
+                                В среднем <strong th:text="${stats.get('avgPerformersPerNumber') ?: '0'}"></strong> артиста на номер
+                            </span>
+                        </div>
+                        <div class="list-group-item">
+                            <i class="bi bi-calendar-check text-success me-2"></i>
+                            Статистика обновлена:
+                            <strong th:text="${#temporals.format(#temporals.createNow(), 'dd.MM.yyyy HH:mm')}"></strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h5><i class="bi bi-tools text-info me-2"></i>Инструменты анализа</h5>
+                    <div class="alert circus-alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Используйте статистику для:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Анализа распределения ресурсов</li>
+                            <li>Планирования будущих шоу</li>
+                            <li>Оптимизации загрузки артистов</li>
+                            <li>Контроля эффективности системы</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Скрипты -->
+<div layout:fragment="scripts">
+    <!-- Загружаем Google Charts -->
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+            console.log('=== НАЧАЛО СКРИПТА ===');
+
+            // Данные из сервера
+            const serverData = {
+                // Общие данные
+                totalStaff: /*[[${stats.get('totalStaff')}]]*/ 0,
+                users: /*[[${stats.get('users')}]]*/ 0,
+                numbers: /*[[${stats.get('numbers')}]]*/ 0,
+                performances: /*[[${stats.get('performances')}]]*/ 0,
+
+                // Данные для админа
+                positions: /*[[${stats.get('positions')}]]*/ 0,
+                adminStaffCount: /*[[${stats.get('adminStaffCount')}]]*/ 0,
+                adminWithAccounts: /*[[${stats.get('adminWithAccounts')}]]*/ 0,
+                adminWithoutAccounts: /*[[${stats.get('adminWithoutAccounts')}]]*/ 0,
+                adminEligible: /*[[${stats.get('adminEligible')}]]*/ 0,
+                usersWithAccounts: /*[[${stats.get('usersWithAccounts')}]]*/ 0, // Добавь эту строку
+                maxSalary: /*[[${stats.get('maxSalary')}]]*/ 0,
+                adminPerformersCount: /*[[${stats.get('adminPerformersCount')}]]*/ 0,
+                adminAdminCount: /*[[${stats.get('adminAdminCount')}]]*/ 0,
+
+                // Данные для менеджера по персоналу
+                performersCount: /*[[${stats.get('performersCount')}]]*/ 0,
+                avgSalary: /*[[${stats.get('avgSalary')}]]*/ 0,
+                minSalary: /*[[${stats.get('minSalary')}]]*/ 0,
+                positionsCount: /*[[${stats.get('positionsCount')}]]*/ 0,
+                topPositions: /*[[${stats.get('topPositions')}]]*/ [],
+
+                // Данные для планировщика
+                totalPerformersInNumbers: /*[[${stats.get('totalPerformersInNumbers')}]]*/ 0,
+                avgPerformersPerNumber: /*[[${stats.get('avgPerformersPerNumber')}]]*/ 0,
+                numbersWithPerformers: /*[[${stats.get('numbersWithPerformers')}]]*/ 0,
+                numbersWithoutPerformers: /*[[${stats.get('numbersWithoutPerformers')}]]*/ 0,
+                numbersDistribution: /*[[${stats.get('numbersDistribution')}]]*/ [],
+                performancesDistribution: /*[[${stats.get('performancesDistribution')}]]*/ []
+            };
+
+            console.log('Данные с сервера:', serverData);
+
+            // Загружаем Google Charts
+            google.charts.load('current', {'packages': ['corechart']});
+            google.charts.setOnLoadCallback(drawAllCharts);
+
+            // Флаг чтобы не рисовать дважды
+            let chartsDrawn = false;
+
+            function drawAllCharts() {
+                if (chartsDrawn) return;
+                chartsDrawn = true;
+
+                console.log('Рисуем диаграммы...');
+
+                // 1. Общая диаграмма
+                drawOverallChart();
+
+                // 2. Диаграмма для админа (только одна - распределение персонала)
+                if (document.getElementById('adminStaffChart')) {
+                    drawAdminStaffChart(); // ТОЛЬКО ЭТА ДИАГРАММА
+                }
+
+                // 3. Диаграммы для менеджера по персоналу
+                if (document.getElementById('personnelSalaryChart')) {
+                    drawPersonnelSalaryChart();
+                    drawPersonnelPositionsChart();
+                }
+
+                // 4. Диаграммы для планировщика
+                if (document.getElementById('plannerNumbersChart')) {
+                    drawPlannerNumbersChart();
+                    drawPlannerPerformancesChart();
+                }
+
+                console.log('Все диаграммы созданы!');
+            }
+
+            // 1. Общая диаграмма
+            function drawOverallChart() {
+                const element = document.getElementById('overallChart');
+                if (!element) return;
+
+                const data = google.visualization.arrayToDataTable([
+                    ['Тип', 'Количество'],
+                    ['Сотрудники', serverData.totalStaff],
+                    ['Аккаунты', serverData.users],
+                    ['Номера', serverData.numbers],
+                    ['Представления', serverData.performances]
+                ]);
+
+                const options = {
+                    title: 'Общая статистика цирка',
+                    colors: ['#ff3860', '#3273dc', '#48c774', '#ffdd57'],
+                    backgroundColor: 'transparent',
+                    legend: {position: 'bottom'},
+                    chartArea: {width: '80%', height: '70%'},
+                    animation: {startup: true, duration: 1000}
+                };
+
+                const chart = new google.visualization.ColumnChart(element);
+                chart.draw(data, options);
+            }
+
+            // 2.1 Диаграмма распределения персонала для админа (соотношение артисты/администрация)
+            function drawAdminStaffChart() {
+                const element = document.getElementById('adminStaffChart');
+                if (!element) return;
+
+                const performers = serverData.adminPerformersCount || 0;
+                const admins = serverData.adminAdminCount || 0;
+                const total = performers + admins;
+
+                console.log('Распределение персонала:', {
+                    performers: performers,
+                    admins: admins,
+                    total: total,
+                    adminWithoutAccounts: serverData.adminWithoutAccounts,
+                    usersWithAccounts: serverData.usersWithAccounts
+                });
+
+                if (total === 0) {
+                    element.innerHTML = '<div class="alert alert-info text-center p-4">' +
+                                       '<i class="bi bi-info-circle me-2"></i>' +
+                                       'Нет данных о сотрудниках' +
+                                       '</div>';
+                    return;
+                }
+
+                const data = google.visualization.arrayToDataTable([
+                    ['Категория', 'Количество', {role: 'annotation'}, {role: 'tooltip'}],
+                    ['Артисты', performers, performers + ' чел.', 'Цирковые артисты и исполнители'],
+                    ['Администрация', admins, admins + ' чел.', 'Административный персонал и менеджеры']
+                ]);
+
+                const options = {
+                    title: 'Распределение персонала цирка\nВсего сотрудников: ' + total,
+                    titleTextStyle: {
+                        fontSize: 16,
+                        bold: true,
+                        color: '#333'
+                    },
+                    colors: ['#ff3860', '#3273dc'], // Красный для артистов, синий для администрации
+                    backgroundColor: 'transparent',
+                    pieHole: 0.4, // Кольцевая диаграмма
+                    pieSliceText: 'percentage',
+                    pieSliceTextStyle: {
+                        color: 'white',
+                        fontSize: 14,
+                        bold: true
+                    },
+                    chartArea: {
+                        width: '90%',
+                        height: '80%',
+                        left: '5%',
+                        top: '15%'
+                    },
+                    legend: {
+                        position: 'labeled',
+                        textStyle: {
+                            fontSize: 13,
+                            bold: true
+                        }
+                    },
+                    tooltip: {
+                        isHtml: true,
+                        text: 'both'
+                    },
+                    animation: {
+                        startup: true,
+                        duration: 1000,
+                        easing: 'out'
+                    },
+                    slices: {
+                        0: {offset: 0.05}, // Выдвигаем сектор артистов
+                        1: {offset: 0.02}  // Выдвигаем сектор администрации
+                    }
+                };
+
+                const chart = new google.visualization.PieChart(element);
+                chart.draw(data, options);
+            }
+
+            // 3.1 Диаграмма зарплат для менеджера по персоналу (без знака $)
+            function drawPersonnelSalaryChart() {
+                const element = document.getElementById('personnelSalaryChart');
+                if (!element) return;
+
+                const avgSalary = parseFloat(serverData.avgSalary) || 0;
+                const maxSalary = parseFloat(serverData.maxSalary) || 0;
+                const minSalary = parseFloat(serverData.minSalary) || 0;
+
+                const data = google.visualization.arrayToDataTable([
+                    ['Тип', 'Зарплата (руб.)', {role: 'style'}, {role: 'annotation'}],
+                    ['Средняя', avgSalary, '#3273dc', avgSalary.toLocaleString('ru-RU') + ' ₽'],
+                    ['Максимальная', maxSalary, '#48c774', maxSalary.toLocaleString('ru-RU') + ' ₽'],
+                    ['Минимальная', minSalary, '#ff3860', minSalary.toLocaleString('ru-RU') + ' ₽']
+                ]);
+
+                const options = {
+                    title: 'Зарплаты по должностям',
+                    legend: {position: 'none'},
+                    backgroundColor: 'transparent',
+                    vAxis: {
+                        title: 'Рублей',
+                        format: 'short'
+                    },
+                    hAxis: {
+                        title: 'Тип зарплаты'
+                    },
+                    chartArea: {width: '80%', height: '70%'},
+                    annotations: {
+                        textStyle: {
+                            fontSize: 12,
+                            bold: true
+                        }
+                    }
+                };
+
+                const chart = new google.visualization.ColumnChart(element);
+                chart.draw(data, options);
+            }
+
+            // 3.2 Диаграмма распределения по должностям для менеджера по персоналу
+            function drawPersonnelPositionsChart() {
+                const element = document.getElementById('personnelDistributionChart');
+                if (!element) return;
+
+                // Преобразуем данные из сервера
+                const positionsData = serverData.topPositions || [];
+
+                if (positionsData.length === 0) {
+                    element.innerHTML = '<div class="alert alert-info">Нет данных о распределении по должностям</div>';
+                    return;
+                }
+
+                // Создаем таблицу данных
+                const dataTable = new google.visualization.DataTable();
+                dataTable.addColumn('string', 'Должность');
+                dataTable.addColumn('number', 'Количество сотрудников');
+                dataTable.addColumn({type: 'string', role: 'annotation'});
+
+                positionsData.forEach(position => {
+                    const name = position.name || 'Без должности';
+                    const count = position.count || 0;
+                    const salary = position.salary || 0;
+
+                    dataTable.addRow([
+                        name + ' (' + salary.toLocaleString('ru-RU') + ' ₽)',
+                        count,
+                        count + ' чел.'
+                    ]);
+                });
+
+                const options = {
+                    title: 'Топ-5 должностей по количеству сотрудников',
+                    colors: ['#ff3860', '#ff8c00', '#ffdd57', '#48c774', '#3273dc'],
+                    backgroundColor: 'transparent',
+                    legend: {position: 'none'},
+                    chartArea: {width: '85%', height: '70%'},
+                    hAxis: {
+                        title: 'Должность (с зарплатой)',
+                        textStyle: {fontSize: 10}
+                    },
+                    vAxis: {
+                        title: 'Количество сотрудников',
+                        minValue: 0
+                    },
+                    annotations: {
+                        textStyle: {
+                            fontSize: 11,
+                            bold: true
+                        }
+                    }
+                };
+
+                const chart = new google.visualization.ColumnChart(element);
+                chart.draw(dataTable, options);
+            }
+
+            // 4.1 Диаграмма распределения номеров по количеству артистов для планировщика
+            function drawPlannerNumbersChart() {
+                const element = document.getElementById('plannerNumbersChart');
+                if (!element) return;
+
+                // Преобразуем данные из сервера
+                const numbersDist = serverData.numbersDistribution || [];
+
+                if (numbersDist.length === 0) {
+                    element.innerHTML = '<div class="alert alert-info">Нет данных о распределении номеров</div>';
+                    return;
+                }
+
+                // Создаем таблицу данных
+                const dataTable = new google.visualization.DataTable();
+                dataTable.addColumn('string', 'Количество артистов');
+                dataTable.addColumn('number', 'Количество номеров');
+                dataTable.addColumn({type: 'string', role: 'annotation'});
+
+                numbersDist.forEach(item => {
+                    const artists = item.artists || 0;
+                    const count = item.count || 0;
+
+                    dataTable.addRow([
+                        artists + ' артист' + (artists === 1 ? '' : artists < 5 ? 'а' : 'ов'),
+                        count,
+                        count + ' номер' + (count === 1 ? '' : count < 5 ? 'а' : 'ов')
+                    ]);
+                });
+
+                const options = {
+                    title: 'Распределение номеров по количеству артистов',
+                    colors: ['#ff3860', '#ff8c00', '#ffdd57', '#48c774', '#3273dc', '#b86bff'],
+                    backgroundColor: 'transparent',
+                    pieSliceText: 'percentage',
+                    pieSliceTextStyle: {color: 'white', fontSize: 12},
+                    chartArea: {width: '90%', height: '80%'},
+                    legend: {position: 'labeled', textStyle: {fontSize: 11}},
+                    tooltip: {isHtml: true}
+                };
+
+                const chart = new google.visualization.PieChart(element);
+                chart.draw(dataTable, options);
+            }
+
+            // 4.2 Диаграмма распределения представлений по количеству номеров для планировщика
+            function drawPlannerPerformancesChart() {
+                const element = document.getElementById('plannerPerformancesChart');
+                if (!element) return;
+
+                // Преобразуем данные из сервера
+                const performancesDist = serverData.performancesDistribution || [];
+
+                if (performancesDist.length === 0) {
+                    element.innerHTML = '<div class="alert alert-info">Нет данных о распределении представлений</div>';
+                    return;
+                }
+
+                // Создаем таблицу данных
+                const dataTable = new google.visualization.DataTable();
+                dataTable.addColumn('string', 'Количество номеров');
+                dataTable.addColumn('number', 'Количество представлений');
+                dataTable.addColumn({type: 'string', role: 'annotation'});
+                dataTable.addColumn({type: 'string', role: 'style'});
+
+                const colors = ['#3273dc', '#48c774', '#ffdd57', '#ff8c00', '#ff3860', '#b86bff'];
+
+                performancesDist.forEach((item, index) => {
+                    const numbers = item.numbers || 0;
+                    const count = item.count || 0;
+                    const color = colors[index % colors.length];
+
+                    dataTable.addRow([
+                        numbers + ' номер' + (numbers === 1 ? '' : numbers < 5 ? 'а' : 'ов'),
+                        count,
+                        count + ' представлени' + (count === 1 ? 'е' : count < 5 ? 'я' : 'й'),
+                        color
+                    ]);
+                });
+
+                const options = {
+                    title: 'Распределение представлений по количеству номеров',
+                    backgroundColor: 'transparent',
+                    legend: {position: 'none'},
+                    chartArea: {width: '80%', height: '70%'},
+                    hAxis: {
+                        title: 'Количество номеров в представлении',
+                        minValue: 0
+                    },
+                    vAxis: {
+                        title: 'Количество представлений',
+                        minValue: 0
+                    },
+                    annotations: {
+                        textStyle: {
+                            fontSize: 11,
+                            bold: true
+                        }
+                    }
+                };
+
+                const chart = new google.visualization.ColumnChart(element);
+                chart.draw(dataTable, options);
+            }
+
+            // Перерисовываем при изменении размера окна
+            window.addEventListener('resize', function() {
+                if (chartsDrawn) {
+                    chartsDrawn = false;
+                    setTimeout(drawAllCharts, 100);
+                }
+            });
+
+            // Базовая анимация
+            document.addEventListener('DOMContentLoaded', function() {
+                console.log('🎪 Статистическая страница загружена!');
+
+                const cards = document.querySelectorAll('.circus-stat-card');
+                cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('spotlight');
+                        setTimeout(() => {
+                            card.classList.remove('spotlight');
+                        }, 1000);
+                    }, index * 100);
+                });
+            });
+        /*]]>*/
+    </script>
+</div>
+</body>
+</html>

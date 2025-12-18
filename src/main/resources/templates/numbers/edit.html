@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Редактирование номера</title>
+    <style>
+        .circus-card {
+            height: auto;
+        }
+
+        .card-body {
+            max-height: none;
+        }
+
+        /* Убираем анимацию при наведении на строки */
+        .circus-table tbody tr {
+            transition: none;
+        }
+
+        .circus-table tbody tr:hover {
+            background-color: rgba(255, 221, 87, 0.1);
+            transform: none;
+        }
+
+        /* Стиль для списка артистов (обычный текст) */
+        .performers-list {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .performers-list li {
+            margin-bottom: 4px;
+            padding-left: 0;
+        }
+
+        .performers-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Информация о номере */
+        .number-info-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid var(--circus-blue);
+        }
+
+        .current-value {
+            background-color: #e9ecef;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Заголовок -->
+    <div class="page-header-gradient">
+        <div class="page-header-content">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2">
+                        <span class="bg-white text-dark px-3 py-1 rounded-3 me-2">🎭</span>
+                        Редактирование номера
+                    </h1>
+                    <p class="lead mb-0 opacity-90">
+                        Изменение информации о цирковом номере
+                    </p>
+                </div>
+                <a th:href="@{/numbers}" class="btn btn-light btn-lg px-4">
+                    <i class="bi bi-arrow-left me-2"></i>Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Текущая информация о номере -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <h5 class="mb-0"><i class="bi bi-info-circle"></i> Текущие данные номера</h5>
+        </div>
+        <div class="p-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="number-info-card">
+                        <h6><i class="bi bi-info-circle text-primary me-2"></i> Основная информация</h6>
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <th width="40%">ID:</th>
+                                <td><span class="circus-badge bg-secondary" th:text="${number.id}"></span></td>
+                            </tr>
+                            <tr>
+                                <th>Название:</th>
+                                <td><strong th:text="${number.name}"></strong></td>
+                            </tr>
+                            <tr>
+                                <th>Описание:</th>
+                                <td th:text="${number.description ?: 'Без описания'}"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="number-info-card">
+                        <h6><i class="bi bi-people text-success me-2"></i> Артисты в номере</h6>
+                        <div th:if="${not number.performers.empty}">
+                            <ul class="performers-list">
+                                <li th:each="performer : ${number.performers}">
+                                    <strong th:text="${performer.lastName + ' ' + performer.firstName}"></strong>
+                                    <span th:if="${performer.middleName}"
+                                          class="text-muted"
+                                          th:text="' ' + ${performer.middleName}"></span>
+                                    <small class="text-muted d-block" th:text="${performer.position?.name}"></small>
+                                </li>
+                            </ul>
+                            <div class="mt-2">
+                                <span class="badge bg-primary">Всего: <span th:text="${number.performers.size()}"></span> артистов</span>
+                            </div>
+                        </div>
+                        <div th:if="${number.performers.empty}" class="text-center py-2">
+                            <i class="bi bi-emoji-frown text-muted"></i>
+                            <p class="text-muted mb-0">Нет артистов в номере</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма редактирования -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Изменить данные номера</h5>
+        </div>
+        <div class="card-body p-4">
+            <form th:action="@{/numbers/update/{id}(id=${number.id})}"
+                  method="post"
+                  th:object="${number}"
+                  id="editForm">
+
+                <!-- Название и описание -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label fw-bold">
+                            <i class="bi bi-star text-primary me-2"></i>
+                            Название номера *
+                        </label>
+                        <input type="text"
+                               class="form-control circus-form-control"
+                               id="name"
+                               th:field="*{name}"
+                               required>
+                        <div class="form-text mt-1">
+                            <i class="bi bi-clock-history"></i>
+                            Текущее: <span class="current-value" th:text="${number.name}"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="description" class="form-label fw-bold">
+                            <i class="bi bi-text-paragraph text-primary me-2"></i>
+                            Описание
+                        </label>
+                        <textarea class="form-control circus-form-control"
+                                  id="description"
+                                  th:field="*{description}"
+                                  rows="2"></textarea>
+                        <div class="form-text mt-1">
+                            <i class="bi bi-clock-history"></i>
+                            Текущее: <span class="current-value"
+                                           th:text="${number.description ?: 'Без описания'}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок выбора артистов -->
+                <div class="row">
+                    <!-- Левая таблица: Доступные артисты -->
+                    <div class="col-md-6">
+                        <div class="circus-card h-100">
+                            <div class="circus-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-person-plus"></i> Доступные артисты</h5>
+                                <div class="search-box">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-light">
+                                            <i class="bi bi-search text-muted"></i>
+                                        </span>
+                                        <input type="text"
+                                               class="form-control circus-search"
+                                               id="searchAvailablePerformers"
+                                               placeholder="Поиск артистов..."
+                                               onkeyup="searchTable('searchAvailablePerformers', 'availablePerformersTable')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table circus-table mb-0" id="availablePerformersTable">
+                                        <thead>
+                                        <tr>
+                                            <th class="sortable-header"
+                                                onclick="toggleSort(0, 'availablePerformersTable', false, event)">
+                                                ФИО <i class="bi bi-arrow-down-up"></i>
+                                            </th>
+                                            <th class="sortable-header"
+                                                onclick="toggleSort(1, 'availablePerformersTable', false, event)">
+                                                Должность <i class="bi bi-arrow-down-up"></i>
+                                            </th>
+                                            <th width="100">Действие</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr th:each="performer : ${availablePerformers}">
+                                            <td>
+                                                <strong th:text="${performer.lastName + ' ' + performer.firstName}"></strong>
+                                                <br>
+                                                <small th:text="${performer.middleName}"
+                                                       th:if="${performer.middleName}"></small>
+                                            </td>
+                                            <td th:text="${performer.position?.name} ?: 'Без должности'"></td>
+                                            <td>
+                                                <button type="button"
+                                                        class="btn btn-sm circus-btn-success add-performer-btn"
+                                                        th:attr="data-id=${performer.id},
+                                                                 data-lastname=${performer.lastName},
+                                                                 data-firstname=${performer.firstName},
+                                                                 data-position=${performer.position?.name ?: 'Без должности'}">
+                                                    <i class="bi bi-plus-circle"></i> Добавить
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Правая таблица: Выбранные артисты -->
+                    <div class="col-md-6">
+                        <div class="circus-card h-100 d-flex flex-column">
+                            <div class="circus-header bg-success">
+                                <h5 class="mb-0"><i class="bi bi-people-fill"></i> Артисты в номере</h5>
+                            </div>
+                            <div class="card-body p-0 flex-grow-1">
+                                <div class="table-responsive h-100">
+                                    <table class="table circus-table mb-0" id="selectedPerformersTable">
+                                        <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>ФИО</th>
+                                            <th>Должность</th>
+                                            <th width="100">Действие</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="selectedPerformersBody">
+                                        <!-- Сюда будут добавляться строки через JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="card-footer mt-auto" style="padding: 15px 30px;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small>Выбрано: <span id="selectedCount">0</span> артистов</small>
+                                    <div class="form-text text-danger" id="minPerformersWarning"
+                                         style="display: none;">
+                                        <i class="bi bi-exclamation-triangle"></i> Нужен хотя бы 1 артист
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Скрытое поле для отправки ID артистов -->
+                <input type="hidden" name="performerIds" id="performerIdsInput" th:value="${performerIds}">
+
+                <!-- Кнопки -->
+                <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                    <button type="submit" class="btn circus-btn-primary">
+                        <i class="bi bi-check-circle me-2"></i> Сохранить изменения
+                    </button>
+                    <a th:href="@{/numbers}" class="btn circus-btn-info">
+                        <i class="bi bi-x-circle me-2"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Простой скрипт для отладки -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    console.log("=== DEBUG INFO ===");
+    console.log("Performer IDs from server: '/*[[${performerIds}]]*/'");
+    console.log("Number performers count: /*[[${number.performers != null ? number.performers.size() : 0}]]*/");
+    /*]]>*/
+</script>
+
+<div layout:fragment="scripts">
+    <script>
+        // Глобальные переменные
+        let selectedPerformers = [];
+
+        // ВАЖНО: Сначала загружаем данные при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("=== DOM LOADED for Number Edit ===");
+
+            // Загружаем ранее добавленные номера
+            loadInitialPerformers();
+
+            // Добавляем обработчики для кнопок "Добавить"
+            document.addEventListener('click', function(event) {
+                if (event.target.closest('.add-performer-btn') && !event.target.closest('.add-performer-btn').disabled) {
+                    const button = event.target.closest('.add-performer-btn');
+                    addPerformer(button);
+                }
+
+                if (event.target.closest('.remove-performer-btn')) {
+                    const button = event.target.closest('.remove-performer-btn');
+                    removePerformer(button);
+                }
+            });
+
+            // Поиск в таблице доступных артистов
+            const searchInput = document.getElementById('searchAvailablePerformers');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    searchTable('searchAvailablePerformers', 'availablePerformersTable');
+                });
+            }
+
+            // Валидация формы
+            document.getElementById('editForm').addEventListener('submit', function(event) {
+                if (selectedPerformers.length === 0) {
+                    alert('Добавьте хотя бы одного артиста!');
+                    event.preventDefault();
+                }
+            });
+        });
+
+        // Загрузка начальных артистов из номера
+        function loadInitialPerformers() {
+            const hiddenInput = document.getElementById('performerIdsInput');
+            if (!hiddenInput) {
+                console.log("No hidden input found");
+                return;
+            }
+
+            const initialPerformerIds = hiddenInput.value;
+            console.log("Initial Performer IDs from hidden input:", initialPerformerIds);
+
+            if (!initialPerformerIds || initialPerformerIds.trim() === '') {
+                console.log("No initial performers to load");
+                return;
+            }
+
+            const ids = initialPerformerIds.split(',').filter(id => id.trim() !== '');
+            console.log("Parsed initial IDs:", ids);
+
+            // Для каждого ID находим кнопку и добавляем артиста
+            ids.forEach(id => {
+                const button = document.querySelector(`.add-performer-btn[data-id="${id}"]`);
+                if (button) {
+                    console.log("Found button for Performer ID:", id);
+
+                    const performer = {
+                        id: button.getAttribute('data-id'),
+                        lastName: button.getAttribute('data-lastname'),
+                        firstName: button.getAttribute('data-firstname'),
+                        position: button.getAttribute('data-position')
+                    };
+
+                    // Добавляем в массив
+                    selectedPerformers.push(performer);
+
+                    // Делаем кнопку неактивной
+                    button.disabled = true;
+                    button.innerHTML = '<i class="bi bi-check"></i> Добавлен';
+                    button.classList.remove('circus-btn-success');
+                    button.classList.add('btn-success');
+                } else {
+                    console.warn("Button NOT found for Performer ID:", id);
+                }
+            });
+
+            // Обновляем таблицу после загрузки всех артистов
+            updateSelectedTable();
+            console.log("Selected performers after load:", selectedPerformers);
+        }
+
+        // Функция добавления артиста
+        function addPerformer(button) {
+            const performer = {
+                id: button.getAttribute('data-id'),
+                lastName: button.getAttribute('data-lastname'),
+                firstName: button.getAttribute('data-firstname'),
+                position: button.getAttribute('data-position')
+            };
+
+            // Проверяем, не добавлен ли уже
+            if (selectedPerformers.some(p => p.id === performer.id)) {
+                console.log("Performer already added:", performer.id);
+                return;
+            }
+
+            console.log("Adding performer:", performer);
+            selectedPerformers.push(performer);
+            updateSelectedTable();
+
+            // Делаем кнопку неактивной
+            button.disabled = true;
+            button.innerHTML = '<i class="bi bi-check"></i> Добавлен';
+            button.classList.remove('circus-btn-success');
+            button.classList.add('btn-success');
+        }
+
+        // Функция удаления артиста
+        function removePerformer(button) {
+            const performerId = button.getAttribute('data-id');
+            console.log("Removing performer ID:", performerId);
+
+            // Удаляем из массива
+            selectedPerformers = selectedPerformers.filter(p => p.id !== performerId);
+            updateSelectedTable();
+
+            // Активируем кнопку в левой таблице
+            const addButton = document.querySelector(`.add-performer-btn[data-id="${performerId}"]`);
+            if (addButton) {
+                addButton.disabled = false;
+                addButton.innerHTML = '<i class="bi bi-plus-circle"></i> Добавить';
+                addButton.classList.remove('btn-success');
+                addButton.classList.add('circus-btn-success');
+            }
+        }
+
+        // Обновление таблицы выбранных артистов
+        function updateSelectedTable() {
+            const tableBody = document.getElementById('selectedPerformersBody');
+            const counter = document.getElementById('selectedCount');
+            const hiddenInput = document.getElementById('performerIdsInput');
+
+            if (!tableBody || !counter || !hiddenInput) {
+                console.error("Required elements not found!");
+                return;
+            }
+
+            // Очищаем таблицу
+            tableBody.innerHTML = '';
+
+            // Заполняем таблицу
+            selectedPerformers.forEach((performer, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${performer.lastName} ${performer.firstName}</td>
+                    <td>${performer.position}</td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger remove-performer-btn"
+                                data-id="${performer.id}">
+                            <i class="bi bi-x-circle"></i> Убрать
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // Обновляем счетчик
+            counter.textContent = selectedPerformers.length;
+
+            // Обновляем скрытое поле
+            hiddenInput.value = selectedPerformers.map(p => p.id).join(',');
+
+            // Показываем/скрываем предупреждение
+            const warning = document.getElementById('minPerformersWarning');
+            if (warning) {
+                warning.style.display = selectedPerformers.length === 0 ? 'block' : 'none';
+            }
+
+            console.log("Table updated. Selected count:", selectedPerformers.length);
+            console.log("Hidden input value:", hiddenInput.value);
+        }
+    </script>
+</div>
+</body>
+</html>

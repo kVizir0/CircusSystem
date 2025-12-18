@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Редактирование сотрудника</title>
+    <style>
+        .circus-alert-info {
+            background: linear-gradient(45deg, rgba(13, 110, 253, 0.1), rgba(184, 107, 255, 0.1));
+            border: 1px solid rgba(13, 110, 253, 0.2);
+            border-left: 4px solid var(--circus-blue);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .current-value {
+            background-color: #e9ecef;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-weight: 500;
+        }
+
+        .staff-info-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid var(--circus-blue);
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div th:if="${successMessage}" class="alert alert-success circus-alert" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+    </div>
+
+    <div th:if="${infoMessage}" class="alert alert-info circus-alert" role="alert">
+        <i class="bi bi-info-circle me-2"></i>
+        <span th:text="${infoMessage}"></span>
+    </div>
+
+    <div th:if="${warningMessage}" class="alert alert-warning circus-alert" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <span th:text="${warningMessage}"></span>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger circus-alert" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <div class="page-header-gradient">
+        <div class="page-header-content">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2">
+                        <span class="bg-white text-dark px-3 py-1 rounded-3 me-2">✏️</span>
+                        Редактирование сотрудника
+                    </h1>
+                    <p class="lead mb-0 opacity-90">
+                        Изменение информации о сотруднике цирка
+                    </p>
+                </div>
+                <a th:href="@{/staff}" class="btn btn-light btn-lg px-4">
+                    <i class="bi bi-arrow-left me-2"></i>Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма редактирования -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Изменить данные сотрудника</h5>
+        </div>
+        <div class="p-4">
+            <form th:action="@{/staff/update/{id}(id=${staff.id})}"
+                  method="post"
+                  th:object="${staff}">
+
+                <!-- ФИО -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label for="lastName" class="form-label fw-bold">
+                            <i class="bi bi-person-badge text-primary me-2"></i>
+                            Фамилия *
+                        </label>
+                        <input type="text"
+                               class="form-control circus-form-control"
+                               id="lastName"
+                               th:field="*{lastName}"
+                               required>
+                        <div class="form-text mt-1">
+                            <i class="bi bi-clock-history"></i>
+                            Текущая: <span class="current-value" th:text="${staff.lastName}"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="firstName" class="form-label fw-bold">
+                            <i class="bi bi-person text-primary me-2"></i>
+                            Имя *
+                        </label>
+                        <input type="text"
+                               class="form-control circus-form-control"
+                               id="firstName"
+                               th:field="*{firstName}"
+                               required>
+                        <div class="form-text mt-1">
+                            <i class="bi bi-clock-history"></i>
+                            Текущее: <span class="current-value" th:text="${staff.firstName}"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="middleName" class="form-label fw-bold">
+                            <i class="bi bi-person-vcard text-primary me-2"></i>
+                            Отчество
+                        </label>
+                        <input type="text"
+                               class="form-control circus-form-control"
+                               id="middleName"
+                               th:field="*{middleName}">
+                        <div class="form-text mt-1">
+                            <i class="bi bi-clock-history"></i>
+                            Текущее: <span class="current-value"
+                                           th:text="${staff.middleName} ?: 'не указано'"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Должность -->
+                <div class="mb-4">
+                    <label for="positionId" class="form-label fw-bold">
+                        <i class="bi bi-briefcase text-success me-2"></i>
+                        Должность *
+                    </label>
+                    <select class="form-select circus-form-control"
+                            id="positionId"
+                            name="positionId"
+                            required>
+                        <option value="">Выберите новую должность...</option>
+                        <option th:each="position : ${positions}"
+                                th:value="${position.id}"
+                                th:text="${position.name} + ' (' + ${#numbers.formatDecimal(position.salary, 0, 'COMMA', 2, 'POINT')} + ' ₽)'"
+                                th:selected="${position.id == staff.position.id}">
+                        </option>
+                    </select>
+                    <div class="form-text mt-1">
+                        <i class="bi bi-clock-history"></i>
+                        Текущая: <span class="current-value"
+                                       th:text="${staff.position.name} + ' (' + ${#numbers.formatDecimal(staff.position.salary, 0, 'COMMA', 2, 'POINT')} + ' ₽)'"></span>
+                    </div>
+                </div>
+
+                <!-- Кнопки -->
+                <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                    <button type="submit" class="btn circus-btn-primary px-5 py-2 fw-bold">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Сохранить изменения
+                    </button>
+                    <a th:href="@{/staff}" class="btn circus-btn-info px-4">
+                        <i class="bi bi-x-circle me-2"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${staff.user != null}" class="alert alert-warning circus-alert mt-4">
+        <h6><i class="bi bi-exclamation-triangle"></i> Внимание!</h6>
+        <p class="mb-2">У этого сотрудника есть учетная запись в системе.</p>
+        <p class="mb-0">
+            <strong>Изменение должности на неадминистративную приведет к удалению учетной записи!</strong>
+        </p>
+        <div class="mt-2 small">
+            <i class="bi bi-info-circle"></i> Административные должности: Администратор, Менеджер по подбору персонала, Менеджер-планировщик
+        </div>
+    </div>
+
+    <!-- Предупреждения -->
+    <div class="circus-card">
+        <div class="circus-header">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Важная информация</h5>
+        </div>
+        <div class="p-4">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex">
+                        <i class="bi bi-check-circle text-success me-3" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h6>Изменения вступят в силу сразу</h6>
+                            <p class="text-muted small mb-0">Все изменения применяются моментально</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex">
+                        <i class="bi bi-exclamation-octagon text-warning me-3" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h6>Внимание при изменении должности</h6>
+                            <p class="text-muted small mb-0">Изменение должности может повлиять на доступ к системе</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex">
+                        <i class="bi bi-people text-primary me-3" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h6>Связанные данные</h6>
+                            <p class="text-muted small mb-0">Артист может участвовать в номерах и представлениях</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex">
+                        <i class="bi bi-person-x text-danger me-3" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h6>Удаление сотрудника</h6>
+                            <p class="text-muted small mb-0">Невозможно, если он участвует в номерах</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Анимация при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🎪 Страница редактирования сотрудника загружена!');
+
+        // Добавляем класс spotlight к карточкам
+        const cards = document.querySelectorAll('.circus-card');
+        cards.forEach((card, index) => {
+            card.classList.add('spotlight');
+
+            // Убираем spotlight с задержкой для каждой карточки
+            setTimeout(() => {
+                card.classList.remove('spotlight');
+            }, 1000 + (index * 500));
+        });
+
+        // Добавляем конфетти к кнопкам
+        const saveButton = document.querySelector('.circus-btn-primary');
+        const deleteButton = document.querySelector('.circus-btn-danger');
+
+        if (saveButton) saveButton.classList.add('confetti');
+        if (deleteButton) deleteButton.classList.add('confetti');
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const positionSelect = document.getElementById('positionId');
+        const form = document.querySelector('form');
+        const hasAccount = /*[[${staff.user != null}]]*/ false;
+        const currentPosition = /*[[${staff.position.name}]]*/ '';
+        const isCurrentAdmin = currentPosition.toLowerCase().includes('администратор') ||
+                               currentPosition.toLowerCase().includes('менеджер');
+
+        if (positionSelect && hasAccount && isCurrentAdmin) {
+            positionSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const newPositionName = selectedOption.text.toLowerCase();
+
+                const isNewAdmin = newPositionName.includes('администратор') ||
+                                   newPositionName.includes('менеджер по подбору') ||
+                                   newPositionName.includes('менеджер-планировщик');
+
+                // СЦЕНАРИЙ 3: Админ → Не админ
+                if (isCurrentAdmin && !isNewAdmin) {
+                    if (!confirm('⚠️ ВНИМАНИЕ!\n\n' +
+                               'У сотрудника есть учетная запись в системе.\n' +
+                               'Изменение должности на неадминистративную приведет к ПОЛНОМУ УДАЛЕНИЮ учетной записи!\n\n' +
+                               'Сотрудник потеряет доступ к системе.\n\n' +
+                               'Продолжить?')) {
+                        // Возвращаем предыдущее значение
+                        const currentPositionId = /*[[${staff.position.id}]]*/ '';
+                        this.value = currentPositionId;
+                    }
+                }
+                // СЦЕНАРИЙ 1: Админ → Другой админ
+                else if (isCurrentAdmin && isNewAdmin) {
+                    const oldRole = mapPositionToRole(currentPosition);
+                    const newRole = mapPositionToRole(selectedOption.text);
+
+                    if (oldRole !== newRole) {
+                        alert('ℹ️ Информация\n\n' +
+                             'Роль пользователя будет изменена с "' + oldRole +
+                             '" на "' + newRole + '"');
+                    }
+                }
+            });
+        }
+
+        function mapPositionToRole(positionName) {
+            if (positionName.includes('Администратор')) return 'ADMIN';
+            if (positionName.includes('Менеджер по подбору')) return 'MANAGER_PERSONNEL';
+            if (positionName.includes('Менеджер-планировщик')) return 'MANAGER_PLANNER';
+            return 'USER';
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const saveButton = document.querySelector('button[type="submit"]');
+
+        if (saveButton) {
+            saveButton.addEventListener('click', function(event) {
+                // Получаем новые значения
+                const lastName = document.getElementById('lastName').value;
+                const firstName = document.getElementById('firstName').value;
+                const positionSelect = document.getElementById('positionId');
+                const positionName = positionSelect.options[positionSelect.selectedIndex].text.split(' (')[0];
+
+                // Проверяем, есть ли у сотрудника учетная запись
+                const hasAccount = /*[[${staff.user != null}]]*/ false;
+                const currentPosition = /*[[${staff.position.name}]]*/ '';
+                const isCurrentAdmin = currentPosition.toLowerCase().includes('администратор') ||
+                                      currentPosition.toLowerCase().includes('менеджер');
+                const isNewAdmin = positionName.toLowerCase().includes('администратор') ||
+                                  positionName.toLowerCase().includes('менеджер');
+
+                let message = 'Подтвердите сохранение изменений:\n\n';
+                message += `Сотрудник: ${lastName} ${firstName}\n`;
+                message += `Новая должность: ${positionName}\n\n`;
+
+                // Добавляем предупреждение об удалении учетной записи
+                if (hasAccount && isCurrentAdmin && !isNewAdmin) {
+                    message += '⚠️ ВНИМАНИЕ!\n';
+                    message += 'У сотрудника есть учетная запись.\n';
+                    message += 'При смене на неадминистративную должность учетная запись будет УДАЛЕНА!\n\n';
+                }
+
+                message += 'Сохранить изменения?';
+
+                if (!confirm(message)) {
+                    event.preventDefault();
+                    return false;
+                }
+
+                return true;
+            });
+        }
+    });
+</script>
+</body>
+</html>

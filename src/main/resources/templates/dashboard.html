@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Главная панель</title>
+    <style>
+        .feature-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+
+        .admin-feature .feature-icon {
+            background: linear-gradient(135deg, var(--circus-red), #ff6b6b);
+            color: white;
+        }
+
+        .manager-personnel-feature .feature-icon {
+            background: linear-gradient(135deg, var(--circus-blue), #4d96ff);
+            color: white;
+        }
+
+        .manager-planner-feature .feature-icon {
+            background: linear-gradient(135deg, var(--circus-purple), #c780ff);
+            color: white;
+        }
+
+        .common-feature .feature-icon {
+            background: linear-gradient(135deg, var(--circus-yellow), #ffd166);
+            color: #212529;
+        }
+
+        .feature-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+        }
+
+        .role-section {
+            margin-bottom: 3rem;
+        }
+
+        .role-section:last-child {
+            margin-bottom: 1rem;
+        }
+
+        .role-header {
+            background: linear-gradient(90deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 5px solid var(--circus-blue);
+        }
+
+        .admin-section .role-header {
+            border-left-color: var(--circus-red);
+        }
+
+        .manager-personnel-section .role-header {
+            border-left-color: var(--circus-blue);
+        }
+
+        .manager-planner-section .role-header {
+            border-left-color: var(--circus-purple);
+        }
+
+        .common-section .role-header {
+            border-left-color: var(--circus-yellow);
+        }
+
+        .feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #dee2e6;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-list i {
+            color: var(--circus-blue);
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .access-info {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Приветствие -->
+    <div class="page-header-gradient">
+        <div class="page-header-content">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-5 fw-bold mb-2">
+                        <span class="bg-white text-dark px-3 py-1 rounded-3 me-2">🏠</span>
+                        Добро пожаловать в цирковую систему!
+                    </h1>
+                    <p class="lead mb-0">Вы вошли как: <strong sec:authentication="name"></strong></p>
+                    <p class="mb-0">Ваша роль:
+                        <span sec:authorize="hasRole('ADMIN')" class="badge bg-danger">Администратор</span>
+                        <span sec:authorize="hasRole('MANAGER_PERSONNEL')" class="badge bg-success">Менеджер по персоналу</span>
+                        <span sec:authorize="hasRole('MANAGER_PLANNER')" class="badge bg-warning">Менеджер-планировщик</span>
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="bg-dark bg-opacity-25 text-white rounded-3 p-3 d-inline-block">
+                        <i class="bi bi-calendar-check" style="font-size: 2rem;"></i>
+                        <p class="mt-2 mb-0">
+                            <span th:text="${#temporals.format(#temporals.createNow(), 'dd.MM.yyyy')}"></span><br>
+                            <small th:text="${#temporals.format(#temporals.createNow(), 'HH:mm')}"></small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Доступный функционал -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <h3><i class="bi bi-tools"></i> Доступный функционал по вашей роли</h3>
+        </div>
+        <div class="card-body p-4">
+
+            <!-- Функционал для Администратора -->
+            <div sec:authorize="hasRole('ADMIN')" class="role-section admin-section">
+                <div class="role-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-shield-check text-danger me-2"></i>
+                        Функционал администратора
+                    </h4>
+                    <p class="mb-0 text-muted">Управление системой и пользователями</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="feature-card admin-feature p-4 position-relative">
+                            <span class="badge bg-danger feature-badge">ADMIN</span>
+                            <div class="feature-icon">
+                                <i class="bi bi-briefcase"></i>
+                            </div>
+                            <h5 class="text-center mb-3">Управление должностями</h5>
+                            <ul class="feature-list">
+                                <li><i class="bi bi-plus-circle"></i> Создание новых должностей</li>
+                                <li><i class="bi bi-pencil"></i> Редактирование существующих</li>
+                                <li><i class="bi bi-trash"></i> Удаление должностей</li>
+                                <li><i class="bi bi-list"></i> Просмотр всех должностей</li>
+                                <li><i class="bi bi-search"></i> Поиск по должностям</li>
+                            </ul>
+                            <div class="text-center mt-3">
+                                <a href="/positions" class="btn circus-btn-primary btn-sm">
+                                    <i class="bi bi-arrow-right me-1"></i> Перейти
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="feature-card admin-feature p-4 position-relative">
+                            <span class="badge bg-danger feature-badge">ADMIN</span>
+                            <div class="feature-icon">
+                                <i class="bi bi-person-badge"></i>
+                            </div>
+                            <h5 class="text-center mb-3">Управление учетными записями</h5>
+                            <ul class="feature-list">
+                                <li><i class="bi bi-person-plus"></i> Создание учетных записей</li>
+                                <li><i class="bi bi-key"></i> Назначение ролей</li>
+                                <li><i class="bi bi-person-x"></i> Удаление учетных записей</li>
+                                <li><i class="bi bi-people"></i> Просмотр всех пользователей</li>
+                                <li><i class="bi bi-search"></i> Поиск пользователей</li>
+                            </ul>
+                            <div class="text-center mt-3">
+                                <a href="/admin/users" class="btn circus-btn-primary btn-sm">
+                                    <i class="bi bi-arrow-right me-1"></i> Перейти
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Функционал для Менеджера по персоналу -->
+            <div sec:authorize="hasRole('MANAGER_PERSONNEL')" class="role-section manager-personnel-section">
+                <div class="role-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-people text-success me-2"></i>
+                        Функционал менеджера по персоналу
+                    </h4>
+                    <p class="mb-0 text-muted">Управление сотрудниками и кадровыми данными</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="feature-card manager-personnel-feature p-4 position-relative">
+                            <span class="badge bg-success feature-badge">PERSONNEL</span>
+                            <div class="feature-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                            <h5 class="text-center mb-3">Управление сотрудниками</h5>
+                            <ul class="feature-list">
+                                <li><i class="bi bi-person-plus"></i> Добавление новых сотрудников</li>
+                                <li><i class="bi bi-pencil-square"></i> Редактирование данных</li>
+                                <li><i class="bi bi-person-dash"></i> Удаление сотрудников</li>
+                                <li><i class="bi bi-card-list"></i> Просмотр списка сотрудников</li>
+                            </ul>
+                            <div class="text-center mt-3">
+                                <a href="/staff" class="btn circus-btn-primary btn-sm">
+                                    <i class="bi bi-arrow-right me-1"></i> Перейти
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="feature-card manager-personnel-feature p-4 position-relative">
+                            <span class="badge bg-success feature-badge">PERSONNEL</span>
+                            <div class="feature-icon">
+                                <i class="bi bi-pie-chart"></i>
+                            </div>
+                            <h5 class="text-center mb-3">Кадровая статистика</h5>
+                            <ul class="feature-list">
+                                <li><i class="bi bi-graph-up"></i> Распределение по должностям</li>
+                                <li><i class="bi bi-cash"></i> Анализ зарплат</li>
+                                <li><i class="bi bi-person-check"></i> Статистика по артистам</li>
+                                <li><i class="bi bi-building"></i> Структура персонала</li>
+                            </ul>
+                            <div class="text-center mt-3">
+                                <a href="/statistics" class="btn circus-btn-primary btn-sm">
+                                    <i class="bi bi-arrow-right me-1"></i> Перейти
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Функционал для Менеджера-планировщика -->
+            <div sec:authorize="hasRole('MANAGER_PLANNER')" class="role-section manager-planner-section">
+                <div class="role-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-calendar-event text-warning me-2"></i>
+                        Функционал менеджера-планировщика
+                    </h4>
+                    <p class="mb-0 text-muted">Планирование номеров и представлений</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="feature-card manager-planner-feature p-4 position-relative">
+                            <span class="badge bg-warning feature-badge">PLANNER</span>
+                            <div class="feature-icon">
+                                <i class="bi bi-stars"></i>
+                            </div>
+                            <h5 class="text-center mb-3">Управление номерами</h5>
+                            <ul class="feature-list">
+                                <li><i class="bi bi-plus-circle"></i> Создание новых номеров</li>
+                                <li><i class="bi bi-pencil"></i> Редактирование номеров</li>
+                                <li><i class="bi bi-trash"></i> Удаление номеров</li>
+                                <li><i class="bi bi-people"></i> Назначение артистов</li>
+                                <li><i class="bi bi-search"></i> Поиск по номерам</li>
+                            </ul>
+                            <div class="text-center mt-3">
+                                <a href="/numbers" class="btn circus-btn-primary btn-sm">
+                                    <i class="bi bi-arrow-right me-1"></i> Перейти
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="feature-card manager-planner-feature p-4 position-relative">
+                            <span class="badge bg-warning feature-badge">PLANNER</span>
+                            <div class="feature-icon">
+                                <i class="bi bi-ticket-perforated"></i>
+                            </div>
+                            <h5 class="text-center mb-3">Управление представлениями</h5>
+                            <ul class="feature-list">
+                                <li><i class="bi bi-plus-lg"></i> Создание представлений</li>
+                                <li><i class="bi bi-pencil-square"></i> Редактирование программы</li>
+                                <li><i class="bi bi-x-circle"></i> Удаление представлений</li>
+                                <li><i class="bi bi-list-ol"></i> Формирование порядка номеров</li>
+                                <li><i class="bi bi-search"></i> Поиск представлений</li>
+                            </ul>
+                            <div class="text-center mt-3">
+                                <a href="/performances" class="btn circus-btn-primary btn-sm">
+                                    <i class="bi bi-arrow-right me-1"></i> Перейти
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Общая статистика -->
+            <div class="circus-card mb-4">
+                <div class="circus-header">
+                    <h3><i class="bi bi-bar-chart"></i> Общая статистика системы</h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row text-center">
+                        <div class="col-md-2 mb-3">
+                            <div class="circus-stat-card">
+                                <div class="display-6 mb-2">👔</div>
+                                <h5 th:text="${positionCount}">0</h5>
+                                <p class="mb-0">Должностей</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <div class="circus-stat-card">
+                                <div class="display-6 mb-2">👥</div>
+                                <h5 th:text="${staffCount}">0</h5>
+                                <p class="mb-0">Сотрудников</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <div class="circus-stat-card">
+                                <div class="display-6 mb-2">🔑</div>
+                                <h5 th:text="${userCount}">0</h5>
+                                <p class="mb-0">Учетных записей</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <div class="circus-stat-card">
+                                <div class="display-6 mb-2">🎭</div>
+                                <h5 th:text="${numberCount}">0</h5>
+                                <p class="mb-0">Номеров</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <div class="circus-stat-card">
+                                <div class="display-6 mb-2">🎪</div>
+                                <h5 th:text="${performanceCount}">0</h5>
+                                <p class="mb-0">Представлений</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <div class="circus-stat-card">
+                                <a href="/statistics" class="btn circus-btn-primary w-100 py-3">
+                                    <i class="bi bi-arrow-right-circle me-2"></i> Подробная статистика
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информация о доступе -->
+            <div class="access-info">
+                <h5><i class="bi bi-info-circle me-2"></i>Как работает система ролей?</h5>
+                <p class="mb-0">
+                    Система разделяет доступ по трем основным ролям:
+                    <strong>Администратор</strong> (управление должностями и учетными записями),
+                    <strong>Менеджер по персоналу</strong> (управление сотрудниками),
+                    <strong>Менеджер-планировщик</strong> (планирование номеров и представлений).
+                    Ваша текущая роль указана выше.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🎪 Главная панель загружена!');
+
+        // Анимация для карточек функционала
+        const featureCards = document.querySelectorAll('.feature-card');
+        featureCards.forEach((card, index) => {
+            setTimeout(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100 * index);
+        });
+    });
+</script>
+</body>
+</html>

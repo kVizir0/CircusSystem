@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Создание учетной записи</title>
+    <style>
+        /* УНИФИЦИРОВАННЫЕ СТИЛИ ТАБЛИЦ */
+        .circus-table {
+            --bs-table-bg: transparent;
+            --bs-table-striped-bg: rgba(0, 0, 0, 0.05);
+            --bs-table-hover-bg: rgba(255, 221, 87, 0.1);
+        }
+
+        .circus-table thead th {
+            background: var(--circus-blue) !important;
+            color: white !important;
+            border: none !important;
+            font-weight: 600;
+            padding: 15px;
+            vertical-align: middle;
+            font-size: 1rem;
+            position: relative;
+        }
+
+        .circus-table thead th:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background: var(--circus-yellow);
+            border-radius: 3px;
+        }
+
+        .circus-table thead th i.bi {
+            color: white !important;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .circus-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .circus-table tbody tr:hover {
+            background-color: rgba(255, 221, 87, 0.1);
+            transform: translateX(5px);
+        }
+
+        .circus-table tbody td {
+            padding: 12px 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .circus-alert-info {
+            background: linear-gradient(45deg, rgba(13, 110, 253, 0.1), rgba(184, 107, 255, 0.1));
+            border: 1px solid rgba(13, 110, 253, 0.2);
+            border-left: 4px solid var(--circus-blue);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .current-value {
+            background-color: #e9ecef;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Заголовок страницы -->
+    <div class="page-header-gradient">
+        <div class="page-header-content">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2">
+                        <span class="bg-white text-dark px-3 py-1 rounded-3 me-2">➕</span>
+                        Создание учетной записи
+                    </h1>
+                    <p class="lead mb-0 opacity-90">
+                        Создание новой учетной записи для сотрудника цирка
+                    </p>
+                </div>
+                <a th:href="@{/admin/users}" class="btn btn-light btn-lg px-4">
+                    <i class="bi bi-arrow-left me-2"></i>Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель статистики -->
+    <div class="row mb-4 g-3">
+        <div class="col-md-4">
+            <div class="circus-stat-card p-3 text-center">
+                <div class="display-6 mb-2">👤</div>
+                <h4 class="mb-1" th:text="${staff.lastName + ' ' + staff.firstName}"></h4>
+                <small class="text-muted">Создание учетной записи</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="circus-stat-card p-3 text-center">
+                <div class="display-6 mb-2">👔</div>
+                <h4 class="mb-1" th:text="${staff.position.name}"></h4>
+                <small class="text-muted">Должность сотрудника</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="circus-stat-card p-3 h-100">
+                <h6 class="fw-semibold mb-3">
+                    <i class="bi bi-info-circle text-primary me-2"></i>
+                    Руководство к пользованию
+                </h6>
+                <div class="small">
+                    <i class="bi bi-key text-success me-1"></i>
+                    Создайте уникальные логин и пароль для доступа сотрудника в систему
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Информация о сотруднике -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4 class="mb-2">
+                        <i class="bi bi-person-badge"></i>
+                        <span th:text="${staff.lastName + ' ' + staff.firstName + ' ' + (staff.middleName ?: '')}"></span>
+                    </h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1">
+                                <i class="bi bi-briefcase"></i>
+                                Должность: <strong th:text="${staff.position.name}"></strong>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1">
+                                <i class="bi bi-cash"></i>
+                                Зарплата: <strong th:text="${#numbers.formatDecimal(staff.position.salary, 0, 'COMMA', 2, 'POINT') + ' ₽'}"></strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span class="circus-badge bg-light text-dark fs-6 p-2">
+                        ID: <span th:text="${staff.id}"></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма создания учетной записи -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <h5 class="mb-0"><i class="bi bi-key"></i> Данные для входа</h5>
+        </div>
+        <div class="p-4">
+            <form th:action="@{/admin/users/create}" method="post" th:object="${userDto}" id="userForm">
+                <input type="hidden" th:field="*{staffId}" />
+                <input type="hidden" th:field="*{role}" />
+
+                <!-- Логин -->
+                <div class="mb-4">
+                    <label for="username" class="form-label fw-bold">
+                        <i class="bi bi-person-circle me-2"></i> Логин *
+                    </label>
+                    <input type="text"
+                           class="form-control circus-form-control"
+                           id="username"
+                           th:field="*{username}"
+                           placeholder="Введите уникальный логин"
+                           required
+                           minlength="3"
+                           maxlength="50">
+                    <div class="form-text mt-2">
+                        <i class="bi bi-lightbulb"></i>
+                        Логин должен быть уникальным.
+                    </div>
+                    <div th:if="${#fields.hasErrors('username')}" class="text-danger mt-2">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <span th:errors="*{username}"></span>
+                    </div>
+                </div>
+
+                <!-- Пароль -->
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label for="password" class="form-label fw-bold">
+                            <i class="bi bi-lock me-2"></i> Пароль *
+                        </label>
+                        <div class="input-group">
+                            <input type="password"
+                                   class="form-control circus-form-control"
+                                   id="password"
+                                   th:field="*{password}"
+                                   placeholder="Введите пароль"
+                                   required
+                                   minlength="6">
+                        </div>
+                        <div class="form-text mt-2">
+                            <i class="bi bi-shield-check"></i>
+                            Минимум 6 символов. Рекомендуется использовать буквы, цифры и спецсимволы.
+                        </div>
+                        <div th:if="${#fields.hasErrors('password')}" class="text-danger mt-2">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span th:errors="*{password}"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="passwordConfirm" class="form-label fw-bold">
+                            <i class="bi bi-lock-fill me-2"></i> Подтверждение пароля *
+                        </label>
+                        <div class="input-group">
+                            <input type="password"
+                                   class="form-control circus-form-control"
+                                   id="passwordConfirm"
+                                   th:field="*{passwordConfirm}"
+                                   placeholder="Повторите пароль"
+                                   required>
+                        </div>
+                        <div class="form-text mt-2">
+                            <i class="bi bi-check-circle"></i>
+                            Должен совпадать с паролем выше.
+                        </div>
+                        <div th:if="${#fields.hasErrors('passwordConfirm')}" class="text-danger mt-2">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span th:errors="*{passwordConfirm}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Роль -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-shield-check me-2"></i> Роль пользователя
+                    </label>
+                    <div class="circus-alert-info mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Роль определена автоматически по должности сотрудника:
+                        <strong>
+                            <span th:switch="${userDto.role}">
+                                <span th:case="'ADMIN'">Администратор</span>
+                                <span th:case="'MANAGER_PERSONNEL'">Менеджер по персоналу</span>
+                                <span th:case="*">Менеджер-планировщик</span>
+                            </span>
+                        </strong>
+                    </div>
+                </div>
+
+                <!-- Кнопки -->
+                <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                    <button type="submit" class="btn circus-btn-primary px-5 py-2 fw-bold">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Создать учетную запись
+                    </button>
+                    <a th:href="@{/admin/users}" class="btn circus-btn-info px-4">
+                        <i class="bi bi-x-circle me-2"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Подсказки -->
+    <div class="circus-card">
+        <div class="circus-header">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Важная информация</h5>
+        </div>
+        <div class="p-4">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex">
+                        <i class="bi bi-check-circle text-success me-3" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h6>После создания учетной записи</h6>
+                            <p class="text-muted small mb-0">Сотрудник сможет войти в систему</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex">
+                        <i class="bi bi-shield-lock text-primary me-3" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h6>Безопасность данных</h6>
+                            <p class="text-muted small mb-0">Пароль хранится в зашифрованном виде</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex">
+                        <i class="bi bi-key text-warning me-3" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h6>Смена пароля</h6>
+                            <p class="text-muted small mb-0">Сотрудник сможет изменить пароль после входа</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex">
+                        <i class="bi bi-person-x text-danger me-3" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h6>Удаление учетной записи</h6>
+                            <p class="text-muted small mb-0">Не удаляет данные сотрудника из системы</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        // Анимация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎪 Создание учетной записи - страница загружена!');
+
+            // Добавляем класс spotlight к карточкам
+            const cards = document.querySelectorAll('.circus-card');
+            cards.forEach((card, index) => {
+                card.classList.add('spotlight');
+
+                // Убираем spotlight с задержкой для каждой карточки
+                setTimeout(() => {
+                    card.classList.remove('spotlight');
+                }, 1000 + (index * 500));
+            });
+
+            // Добавляем конфетти к кнопкам
+            const createButton = document.querySelector('.circus-btn-primary');
+            if (createButton) createButton.classList.add('confetti');
+        });
+
+        // Проверка совпадения паролей
+        document.getElementById('userForm').addEventListener('submit', function(event) {
+            const password = document.getElementById('password').value;
+            const passwordConfirm = document.getElementById('passwordConfirm').value;
+
+            if (password !== passwordConfirm) {
+                event.preventDefault();
+                alert('Пароли не совпадают!');
+            }
+        });
+        
+        // Показывать/скрывать пароль (дополнительная функция)
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInputs = document.querySelectorAll('input[type="password"]');
+            passwordInputs.forEach(input => {
+                const parent = input.parentElement;
+                const toggleButton = document.createElement('button');
+                toggleButton.type = 'button';
+                toggleButton.className = 'btn btn-outline-secondary';
+                toggleButton.innerHTML = '<i class="bi bi-eye"></i>';
+                toggleButton.style.marginLeft = '5px';
+                
+                toggleButton.addEventListener('click', function() {
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+                    this.innerHTML = type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+                });
+                
+                if (parent.classList.contains('input-group')) {
+                    parent.appendChild(toggleButton);
+                }
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title layout:title-pattern="$CONTENT_TITLE | Цирковая система">Цирковая система</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        /* ГРАДИЕНТНЫЙ ЗАГОЛОВОК СТРАНИЦЫ */
+        .page-header-gradient {
+            background: linear-gradient(135deg,
+                var(--circus-red) 0%,
+                var(--circus-yellow) 25%,
+                var(--circus-blue) 50%,
+                var(--circus-purple) 75%,
+                var(--circus-red) 100%);
+            background-size: 400% 400%;
+            animation: circus-gradient 15s ease infinite;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes circus-gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .page-header-gradient::before {
+            content: "🎪🎭🤹‍♂️";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            opacity: 0.2;
+            font-size: 4rem;
+            z-index: 1;
+        }
+
+        .page-header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ОСНОВНАЯ ЦИРКОВАЯ ТЕМА */
+        :root {
+            --circus-red: #ff3860;
+            --circus-yellow: #ffdd57;
+            --circus-blue: #3273dc;
+            --circus-purple: #b86bff;
+            --circus-gradient: linear-gradient(135deg, var(--circus-red), var(--circus-yellow), var(--circus-blue), var(--circus-purple));
+        }
+
+        body {
+            background: #f8f9fa;
+            min-height: 100vh;
+            padding-top: 20px;
+        }
+
+        /* НАВИГАЦИЯ в цирковом стиле */
+        .navbar {
+            background: linear-gradient(90deg, var(--circus-red), var(--circus-yellow)) !important;
+            box-shadow: 0 4px 15px rgba(255, 56, 96, 0.3);
+            border-radius: 0 0 15px 15px;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white !important;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .navbar-brand i {
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            margin: 0 5px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.2);
+            color: white !important;
+            transform: translateY(-2px);
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+        }
+
+        /* ОСНОВНОЙ КОНТЕНТ */
+        .main-content {
+            margin-top: 20px;
+        }
+
+        /* КАРТОЧКИ в цирковом стиле */
+        .circus-card {
+            background: white;
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s;
+            margin-bottom: 25px;
+        }
+
+        .circus-header {
+            background: linear-gradient(90deg, var(--circus-blue), var(--circus-purple));
+            color: white;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .circus-header::after {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.2;
+            font-size: 3rem;
+        }
+
+        /* КНОПКИ в цирковом стиле */
+        .circus-btn-primary {
+            background: linear-gradient(45deg, var(--circus-red), var(--circus-yellow));
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 25px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .circus-btn-primary:hover {
+            background: linear-gradient(45deg, var(--circus-yellow), var(--circus-red));
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 56, 96, 0.4);
+            color: white;
+        }
+
+        .circus-btn-danger {
+            background: linear-gradient(45deg, #dc3545, var(--circus-red));
+            border: none;
+            color: white;
+            border-radius: 10px;
+        }
+
+        .circus-btn-warning {
+            background: linear-gradient(45deg, #ffc107, var(--circus-yellow));
+            border: none;
+            color: #212529;
+            border-radius: 10px;
+        }
+
+        .circus-btn-info {
+            background: linear-gradient(45deg, var(--circus-blue), var(--circus-purple));
+            border: none;
+            color: white;
+            border-radius: 10px;
+        }
+
+        /* ФОРМЫ */
+        .circus-form-control {
+            border: 2px solid var(--circus-yellow);
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: all 0.3s;
+        }
+
+        .circus-form-control:focus {
+            border-color: var(--circus-red);
+            box-shadow: 0 0 0 0.25rem rgba(255, 56, 96, 0.25);
+        }
+
+        /* ТАБЛИЦЫ */
+        .circus-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .circus-table thead th {
+            background: linear-gradient(90deg, var(--circus-blue), var(--circus-purple));
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .circus-table tbody tr:hover {
+            background-color: rgba(255, 221, 87, 0.1);
+        }
+
+        /* БЕЙДЖИ */
+        .circus-badge {
+            background: linear-gradient(45deg, var(--circus-red), var(--circus-yellow));
+            color: white;
+            border-radius: 20px;
+            padding: 0.4rem 1rem;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(255, 56, 96, 0.3);
+        }
+
+        /* ФУТЕР */
+        .footer {
+            background: linear-gradient(90deg, var(--circus-purple), var(--circus-blue));
+            color: white;
+            margin-top: 40px;
+            padding: 25px 0;
+            border-radius: 15px 15px 0 0;
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .circus-header::after {
+                display: none;
+            }
+
+            .circus-table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Навигационная панель -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/dashboard}">
+            <i class="bi bi-house-door"></i> Цирковая система
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-controls="navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <!-- Главная -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/dashboard}"
+                       th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+                        <i class="bi bi-speedometer2"></i> Главная
+                    </a>
+                </li>
+
+                <!-- Должности (только для ADMIN) -->
+                <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+                    <a class="nav-link" th:href="@{/positions}"
+                       th:classappend="${activePage == 'positions' ? 'active' : ''}">
+                        <i class="bi bi-briefcase"></i> Должности
+                    </a>
+                </li>
+
+                <!-- Сотрудники (только для MANAGER_PERSONNEL) -->
+                <li sec:authorize="hasRole('MANAGER_PERSONNEL')" class="nav-item">
+                    <a class="nav-link" th:href="@{/staff}"
+                       th:classappend="${activePage == 'staff' ? 'active' : ''}">
+                        <i class="bi bi-people"></i> Сотрудники
+                    </a>
+                </li>
+
+                <!-- Номера (только для MANAGER_PLANNER) -->
+                <li sec:authorize="hasRole('MANAGER_PLANNER')" class="nav-item">
+                    <a class="nav-link" th:href="@{/numbers}"
+                       th:classappend="${activePage == 'numbers' ? 'active' : ''}">
+                        <i class="bi bi-stars"></i> Номера
+                    </a>
+                </li>
+
+                <!-- Представления (только для MANAGER_PLANNER) -->
+                <li sec:authorize="hasRole('MANAGER_PLANNER')" class="nav-item">
+                    <a class="nav-link" th:href="@{/performances}"
+                       th:classappend="${activePage == 'performances' ? 'active' : ''}">
+                        <i class="bi bi-ticket-perforated"></i> Представления
+                    </a>
+                </li>
+
+                <!-- Учетные записи (только для ADMIN) -->
+                <li sec:authorize="hasRole('ADMIN')" class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/users}"
+                       th:classappend="${activePage == 'admin/users' ? 'active' : ''}">
+                        <i class="bi bi-person-badge"></i> Учетные записи
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/statistics}"
+                       th:classappend="${activePage == 'statistics' ? 'active' : ''}">
+                        <i class="bi bi-bar-chart"></i> Статистика
+                    </a>
+                </li>
+
+                <!-- Об авторе (для всех) -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/about}"
+                       th:classappend="${activePage == 'about' ? 'active' : ''}">
+                        <i class="bi bi-person"></i> Об авторе
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Информация о пользователе -->
+            <div class="navbar-nav">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                        <span sec:authentication="name"></span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+        <span class="dropdown-item-text">
+            Роль:
+            <span sec:authorize="hasRole('ADMIN')" class="badge bg-danger">Администратор</span>
+            <span sec:authorize="hasRole('MANAGER_PERSONNEL')" class="badge bg-success">Менеджер по персоналу</span>
+            <span sec:authorize="hasRole('MANAGER_PLANNER')" class="badge bg-warning">Менеджер-планировщик</span>
+        </span>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <!-- ДОБАВЬТЕ ЭТОТ ПУНКТ -->
+                        <li>
+                            <a class="dropdown-item" th:href="@{/profile}">
+                                <i class="bi bi-gear me-2"></i> Настройки профиля
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="mb-0">
+                                <button type="submit" class="dropdown-item">
+                                    <i class="bi bi-box-arrow-right"></i> Выйти
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Основной контент -->
+<main class="container main-content">
+    <div layout:fragment="content">
+        <!-- Сюда будет подставляться контент страниц -->
+    </div>
+</main>
+
+<!-- Подвал -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <p class="mb-0">
+                    <i class="bi bi-copyright"></i> 2025 Цирковая система управления
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="mb-0">
+                    <i class="bi bi-shield-fill"></i> Ваши данные защищены
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Общие скрипты -->
+<script>
+    // Включить спотлайт для новых форм
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.classList.add('spotlight');
+            setTimeout(() => form.classList.remove('spotlight'), 2000);
+        });
+
+        console.log('🎪 Цирковая система загружена!');
+    });
+
+    function initTableSearch(searchInputId, tableId) {
+        const searchInput = document.getElementById(searchInputId);
+        if (!searchInput) return;
+
+        searchInput.addEventListener('input', function() {
+            searchTable(searchInputId, tableId);
+        });
+    }
+
+    function searchTable(searchInputId, tableId) {
+        const input = document.getElementById(searchInputId);
+        const filter = input.value.toUpperCase();
+        const table = document.getElementById(tableId);
+
+        if (!table) {
+            console.error(`Table ${tableId} not found for search`);
+            return;
+        }
+
+        const rows = table.querySelectorAll('tbody tr');
+
+        rows.forEach(row => {
+            let display = false;
+            const cells = row.querySelectorAll('td');
+
+            cells.forEach(cell => {
+                const text = cell.textContent || cell.innerText;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    display = true;
+                }
+            });
+
+            row.style.display = display ? '' : 'none';
+        });
+    }
+
+    // Подтверждение удаления
+    function confirmDelete(message) {
+        return confirm(message || 'Вы уверены, что хотите удалить эту запись?');
+    }
+
+    // ПРОСТАЯ ФУНКЦИЯ СОРТИРОВКИ
+    function sortTable(columnIndex, tableId, isNumeric = false) {
+        console.log(`Sorting table ${tableId}, column ${columnIndex}, numeric: ${isNumeric}`);
+
+        const table = document.getElementById(tableId);
+        if (!table) {
+            console.error(`Table ${tableId} not found!`);
+            return;
+        }
+
+        const tbody = table.querySelector('tbody');
+        if (!tbody) {
+            console.error(`Table body not found in ${tableId}`);
+            return;
+        }
+
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        if (rows.length < 2) {
+            console.log(`Not enough rows to sort: ${rows.length}`);
+            return;
+        }
+
+        // Определяем направление сортировки
+        let sortAsc = true;
+        if (table.dataset.lastSorted === String(columnIndex)) {
+            sortAsc = table.dataset.sortDirection !== 'asc';
+        }
+
+        console.log(`Sort direction: ${sortAsc ? 'asc' : 'desc'}`);
+
+        // Сортируем строки
+        rows.sort((a, b) => {
+            const aCell = a.cells[columnIndex];
+            const bCell = b.cells[columnIndex];
+
+            if (!aCell || !bCell) return 0;
+
+            let aValue = aCell.textContent.trim();
+            let bValue = bCell.textContent.trim();
+
+            // Очищаем от HTML тегов если есть
+            aValue = aValue.replace(/<[^>]*>/g, '');
+            bValue = bValue.replace(/<[^>]*>/g, '');
+
+            if (isNumeric) {
+                // Для чисел удаляем всё, кроме цифр и точки
+                const aNum = parseFloat(aValue.replace(/[^\d.-]/g, '')) || 0;
+                const bNum = parseFloat(bValue.replace(/[^\d.-]/g, '')) || 0;
+                return sortAsc ? aNum - bNum : bNum - aNum;
+            } else {
+                // Для строк
+                return sortAsc ?
+                    aValue.localeCompare(bValue, 'ru') :
+                    bValue.localeCompare(aValue, 'ru');
+            }
+        });
+
+        // Очищаем и перестраиваем таблицу
+        tbody.innerHTML = '';
+        rows.forEach(row => {
+            tbody.appendChild(row);
+        });
+
+        // Обновляем иконки сортировки
+        updateSortIcons(table, columnIndex, sortAsc);
+
+        // Сохраняем состояние
+        table.dataset.lastSorted = columnIndex;
+        table.dataset.sortDirection = sortAsc ? 'asc' : 'desc';
+
+        console.log(`Table ${tableId} sorted successfully`);
+    }
+
+    // Обновление иконок сортировки
+    function updateSortIcons(table, columnIndex, sortAsc) {
+        // Сбрасываем все иконки в таблице
+        const headers = table.querySelectorAll('th');
+        headers.forEach(header => {
+            const icon = header.querySelector('i.bi');
+            if (icon) {
+                icon.className = 'bi bi-arrow-down-up';
+                icon.style.opacity = '0.5';
+            }
+        });
+
+        // Устанавливаем иконку для текущего столбца
+        const currentHeader = headers[columnIndex];
+        if (currentHeader) {
+            const icon = currentHeader.querySelector('i.bi');
+            if (icon) {
+                if (sortAsc) {
+                    icon.className = 'bi bi-arrow-up';
+                } else {
+                    icon.className = 'bi bi-arrow-down';
+                }
+                icon.style.opacity = '1';
+            }
+        }
+    }
+
+    // Вспомогательная функция для вызова
+    function toggleSort(colIndex, tableId, isNumeric = false, event) {
+        if (event) event.preventDefault();
+        sortTable(colIndex, tableId, isNumeric);
+    }
+
+</script>
+
+<!-- Скрипты для конкретных страниц -->
+<div layout:fragment="scripts">
+</div>
+</body>
+</html>

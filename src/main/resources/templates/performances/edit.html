@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Редактирование представления</title>
+    <style>
+        .circus-card {
+            height: auto;
+        }
+
+        .card-body {
+            max-height: none;
+        }
+
+        /* Убираем анимацию при наведении на строки */
+        .circus-table tbody tr {
+            transition: none;
+        }
+
+        .circus-table tbody tr:hover {
+            background-color: rgba(255, 221, 87, 0.1);
+            transform: none;
+        }
+
+        /* Информация о представлении */
+        .performance-info-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid var(--circus-purple);
+        }
+
+        .current-value {
+            background-color: #e9ecef;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-weight: 500;
+        }
+
+        /* Стиль для списка номеров */
+        .numbers-list {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .numbers-list li {
+            margin-bottom: 6px;
+            padding-left: 0;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .numbers-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .number-order {
+            width: 25px;
+            height: 25px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--circus-blue);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Стили для сортировки */
+        .sortable-item {
+            cursor: move;
+        }
+
+        .sortable-item:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Заголовок -->
+    <div class="page-header-gradient">
+        <div class="page-header-content">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2">
+                        <span class="bg-white text-dark px-3 py-1 rounded-3 me-2">🎪</span>
+                        Редактирование представления
+                    </h1>
+                    <p class="lead mb-0 opacity-90">
+                        Изменение информации о цирковом представлении
+                    </p>
+                </div>
+                <a th:href="@{/performances}" class="btn btn-light btn-lg px-4">
+                    <i class="bi bi-arrow-left me-2"></i>Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сообщения -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Текущая информация о представлении -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <h5 class="mb-0"><i class="bi bi-info-circle"></i> Текущие данные представления</h5>
+        </div>
+        <div class="p-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="performance-info-card">
+                        <h6><i class="bi bi-info-circle text-primary me-2"></i> Основная информация</h6>
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <th width="40%">ID:</th>
+                                <td><span class="circus-badge bg-secondary" th:text="${performance.id}"></span></td>
+                            </tr>
+                            <tr>
+                                <th>Название:</th>
+                                <td><strong th:text="${performance.name}"></strong></td>
+                            </tr>
+                            <tr>
+                                <th>Описание:</th>
+                                <td th:text="${performance.description ?: 'Без описания'}"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="performance-info-card">
+                        <h6><i class="bi bi-stars text-success me-2"></i> Номера в представлении</h6>
+                        <div th:if="${not performance.numbers.empty}">
+                            <ul class="numbers-list">
+                                <li th:each="number, stat : ${performance.numbers}">
+                                    <span class="number-order" th:text="${stat.index + 1}"></span>
+                                    <div>
+                                        <strong th:text="${number.name}"></strong>
+                                        <small class="text-muted d-block">
+                                            <span class="badge bg-info" th:text="${number.performers.size()}"></span>
+                                            артистов
+                                        </small>
+                                    </div>
+                                </li>
+                            </ul>
+                            <div class="mt-2">
+                                <span class="badge bg-primary">Всего: <span th:text="${performance.numbers.size()}"></span> номеров</span>
+                            </div>
+                        </div>
+                        <div th:if="${performance.numbers.empty}" class="text-center py-2">
+                            <i class="bi bi-emoji-frown text-muted"></i>
+                            <p class="text-muted mb-0">Нет номеров в представлении</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма редактирования -->
+    <div class="circus-card mb-4">
+        <div class="circus-header">
+            <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Изменить данные представления</h5>
+        </div>
+        <div class="card-body p-4">
+            <form th:action="@{/performances/update/{id}(id=${performance.id})}"
+                  method="post"
+                  th:object="${performance}"
+                  id="editForm">
+
+                <!-- Название и описание -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label fw-bold">
+                            <i class="bi bi-star text-primary me-2"></i>
+                            Название представления *
+                        </label>
+                        <input type="text"
+                               class="form-control circus-form-control"
+                               id="name"
+                               th:field="*{name}"
+                               required>
+                        <div class="form-text mt-1">
+                            <i class="bi bi-clock-history"></i>
+                            Текущее: <span class="current-value" th:text="${performance.name}"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="description" class="form-label fw-bold">
+                            <i class="bi bi-text-paragraph text-primary me-2"></i>
+                            Описание
+                        </label>
+                        <textarea class="form-control circus-form-control"
+                                  id="description"
+                                  th:field="*{description}"
+                                  rows="2"></textarea>
+                        <div class="form-text mt-1">
+                            <i class="bi bi-clock-history"></i>
+                            Текущее: <span class="current-value"
+                                           th:text="${performance.description ?: 'Без описания'}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок выбора номеров -->
+                <div class="row">
+                    <!-- Левая таблица: Доступные номера -->
+                    <div class="col-md-6">
+                        <div class="circus-card h-100">
+                            <div class="circus-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Доступные номера</h5>
+                                <div class="search-box">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-light">
+                                            <i class="bi bi-search text-muted"></i>
+                                        </span>
+                                        <input type="text"
+                                               class="form-control circus-search"
+                                               id="searchAvailableNumbers"
+                                               placeholder="Поиск номеров..."
+                                               onkeyup="searchTable('searchAvailableNumbers', 'availableNumbersTable')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table circus-table mb-0" id="availableNumbersTable">
+                                        <thead>
+                                        <tr>
+                                            <th class="sortable-header"
+                                                onclick="toggleSort(0, 'availableNumbersTable', false, event)">
+                                                Название <i class="bi bi-arrow-down-up"></i>
+                                            </th>
+                                            <th>Артисты</th>
+                                            <th width="100">Действие</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr th:each="number : ${availableNumbers}">
+                                            <td>
+                                                <strong th:text="${number.name}"></strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info" th:text="${number.performers.size()}"></span>
+                                                <small class="text-muted ms-2" th:text="${number.performersNames}"></small>
+                                            </td>
+                                            <td>
+                                                <button type="button"
+                                                        class="btn btn-sm circus-btn-success add-number-btn"
+                                                        th:attr="data-id=${number.id},
+                                                                 data-name=${number.name},
+                                                                 data-performers=${number.performersNames},
+                                                                 data-performers-count=${number.performers.size()}">
+                                                    <i class="bi bi-plus-circle"></i> Добавить
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Правая таблица: Выбранные номера -->
+                    <div class="col-md-6">
+                        <div class="circus-card h-100 d-flex flex-column">
+                            <div class="circus-header bg-success">
+                                <h5 class="mb-0"><i class="bi bi-stars"></i> Номера в представлении</h5>
+                                <small class="d-block mt-1 opacity-75">Перетащите для изменения порядка выступления</small>
+                            </div>
+                            <div class="card-body p-0 flex-grow-1">
+                                <div class="table-responsive h-100">
+                                    <table class="table circus-table mb-0" id="selectedNumbersTable">
+                                        <thead>
+                                        <tr>
+                                            <th width="60">#</th>
+                                            <th>Название</th>
+                                            <th>Артисты</th>
+                                            <th width="100">Действие</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="selectedNumbersBody">
+                                        <!-- Сюда будут добавляться строки через JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="card-footer mt-auto" style="padding: 15px 30px;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small>Выбрано: <span id="selectedCount">0</span> номеров</small>
+                                    <div class="form-text text-danger" id="minNumbersWarning"
+                                         style="display: none;">
+                                        <i class="bi bi-exclamation-triangle"></i> Нужен хотя бы 1 номер
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Скрытое поле для отправки ID номеров -->
+                <input type="hidden" name="numberIds" id="numberIdsInput" th:value="${selectedNumberIds}">
+
+                <!-- Кнопки -->
+                <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                    <button type="submit" class="btn circus-btn-primary">
+                        <i class="bi bi-check-circle me-2"></i> Сохранить изменения
+                    </button>
+                    <a th:href="@{/performances}" class="btn circus-btn-info">
+                        <i class="bi bi-x-circle me-2"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Простой скрипт для отладки -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    console.log("=== DEBUG INFO ===");
+    console.log("Number IDs from server: '/*[[${selectedNumberIds}]]*/'");
+    console.log("Performance numbers count: /*[[${performance.numbers != null ? performance.numbers.size() : 0}]]*/");
+    /*]]>*/
+</script>
+
+<div layout:fragment="scripts">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script>
+        // Глобальные переменные
+        let selectedNumbers = [];
+
+        // ВАЖНО: Сначала загружаем данные при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("=== DOM LOADED for Performance Edit ===");
+
+            // Инициализация сортировки
+            initSortableTable();
+
+            // Загружаем ранее добавленные номера
+            loadInitialNumbers();
+
+            // Добавляем обработчики для кнопок "Добавить"
+            document.addEventListener('click', function(event) {
+                if (event.target.closest('.add-number-btn') && !event.target.closest('.add-number-btn').disabled) {
+                    const button = event.target.closest('.add-number-btn');
+                    addNumber(button);
+                }
+
+                if (event.target.closest('.remove-number-btn')) {
+                    const button = event.target.closest('.remove-number-btn');
+                    removeNumber(button);
+                }
+            });
+
+            // Поиск в таблице доступных номеров
+            const searchInput = document.getElementById('searchAvailableNumbers');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    searchTable('searchAvailableNumbers', 'availableNumbersTable');
+                });
+            }
+
+            // Валидация формы
+            document.getElementById('editForm').addEventListener('submit', function(event) {
+                if (selectedNumbers.length === 0) {
+                    alert('Добавьте хотя бы один номер!');
+                    event.preventDefault();
+                }
+            });
+        });
+
+        // Инициализация сортируемой таблицы
+        function initSortableTable() {
+            const tbody = document.getElementById('selectedNumbersBody');
+            if (tbody) {
+                new Sortable(tbody, {
+                    animation: 150,
+                    ghostClass: 'bg-light',
+                    onEnd: function() {
+                        updateHiddenInput();
+                        updateOrderNumbers();
+                    }
+                });
+            }
+        }
+
+        // Загрузка начальных номеров из представления
+        function loadInitialNumbers() {
+            const hiddenInput = document.getElementById('numberIdsInput');
+            if (!hiddenInput) {
+                console.log("No hidden input found");
+                return;
+            }
+
+            const initialNumberIds = hiddenInput.value;
+            console.log("Initial Number IDs from hidden input:", initialNumberIds);
+
+            if (!initialNumberIds || initialNumberIds.trim() === '') {
+                console.log("No initial numbers to load");
+                return;
+            }
+
+            const ids = initialNumberIds.split(',').filter(id => id.trim() !== '');
+            console.log("Parsed initial IDs:", ids);
+
+            // Для каждого ID находим кнопку и добавляем номер
+            ids.forEach(id => {
+                const button = document.querySelector(`.add-number-btn[data-id="${id}"]`);
+                if (button) {
+                    console.log("Found button for Number ID:", id);
+
+                    const number = {
+                        id: button.getAttribute('data-id'),
+                        name: button.getAttribute('data-name'),
+                        performers: button.getAttribute('data-performers'),
+                        performersCount: button.getAttribute('data-performers-count')
+                    };
+
+                    // Добавляем в массив
+                    selectedNumbers.push(number);
+
+                    // Делаем кнопку неактивной
+                    button.disabled = true;
+                    button.innerHTML = '<i class="bi bi-check"></i> Добавлен';
+                    button.classList.remove('circus-btn-success');
+                    button.classList.add('btn-success');
+                } else {
+                    console.warn("Button NOT found for Number ID:", id);
+                }
+            });
+
+            // Обновляем таблицу после загрузки всех номеров
+            updateSelectedTable();
+            console.log("Selected numbers after load:", selectedNumbers);
+        }
+
+        // Функция добавления номера
+        function addNumber(button) {
+            const number = {
+                id: button.getAttribute('data-id'),
+                name: button.getAttribute('data-name'),
+                performers: button.getAttribute('data-performers'),
+                performersCount: button.getAttribute('data-performers-count')
+            };
+
+            // Проверяем, не добавлен ли уже
+            if (selectedNumbers.some(n => n.id === number.id)) {
+                console.log("Number already added:", number.id);
+                return;
+            }
+
+            console.log("Adding number:", number);
+            selectedNumbers.push(number);
+            updateSelectedTable();
+
+            // Делаем кнопку неактивной
+            button.disabled = true;
+            button.innerHTML = '<i class="bi bi-check"></i> Добавлен';
+            button.classList.remove('circus-btn-success');
+            button.classList.add('btn-success');
+        }
+
+        // Функция удаления номера
+        function removeNumber(button) {
+            const numberId = button.getAttribute('data-id');
+            console.log("Removing number ID:", numberId);
+
+            // Удаляем из массива
+            selectedNumbers = selectedNumbers.filter(n => n.id !== numberId);
+            updateSelectedTable();
+
+            // Активируем кнопку в левой таблице
+            const addButton = document.querySelector(`.add-number-btn[data-id="${numberId}"]`);
+            if (addButton) {
+                addButton.disabled = false;
+                addButton.innerHTML = '<i class="bi bi-plus-circle"></i> Добавить';
+                addButton.classList.remove('btn-success');
+                addButton.classList.add('circus-btn-success');
+            }
+        }
+
+        // Обновление таблицы выбранных номеров
+        function updateSelectedTable() {
+            const tableBody = document.getElementById('selectedNumbersBody');
+            const counter = document.getElementById('selectedCount');
+            const hiddenInput = document.getElementById('numberIdsInput');
+
+            if (!tableBody || !counter || !hiddenInput) {
+                console.error("Required elements not found!");
+                return;
+            }
+
+            // Очищаем таблицу
+            tableBody.innerHTML = '';
+
+            // Заполняем таблицу (сохраняя текущий порядок из массива)
+            selectedNumbers.forEach((number, index) => {
+                const row = document.createElement('tr');
+                row.className = 'sortable-item';
+                row.setAttribute('data-id', number.id);
+
+                row.innerHTML = `
+                    <td>
+                        <span class="badge bg-primary">${index + 1}</span>
+                    </td>
+                    <td>${number.name}</td>
+                    <td>
+                        <span class="badge bg-info">${number.performersCount}</span>
+                        <small class="text-muted ms-2">${number.performers}</small>
+                    </td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger remove-number-btn"
+                                data-id="${number.id}">
+                            <i class="bi bi-x-circle"></i> Убрать
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // Обновляем счетчик
+            counter.textContent = selectedNumbers.length;
+
+            // Обновляем скрытое поле
+            updateHiddenInput();
+
+            // Показываем/скрываем предупреждение
+            const warning = document.getElementById('minNumbersWarning');
+            if (warning) {
+                warning.style.display = selectedNumbers.length === 0 ? 'block' : 'none';
+            }
+
+            console.log("Table updated. Selected count:", selectedNumbers.length);
+            console.log("Hidden input value:", hiddenInput.value);
+        }
+
+        // Обновление скрытого поля с ID номеров в порядке выступления
+        function updateHiddenInput() {
+            const hiddenInput = document.getElementById('numberIdsInput');
+            if (!hiddenInput) return;
+
+            // Получаем ID в текущем порядке из таблицы
+            const rows = document.querySelectorAll('#selectedNumbersBody tr');
+            const ids = Array.from(rows)
+                .map(row => row.getAttribute('data-id'))
+                .filter(id => id !== null)
+                .join(',');
+
+            hiddenInput.value = ids;
+            console.log('Updated hidden input with IDs (in order):', ids);
+        }
+
+        // Обновление порядковых номеров
+        function updateOrderNumbers() {
+            const rows = document.querySelectorAll('#selectedNumbersBody tr');
+            rows.forEach((row, index) => {
+                const badge = row.querySelector('.badge.bg-primary');
+                if (badge) {
+                    badge.textContent = index + 1;
+                }
+            });
+            updateHiddenInput();
+        }
+    </script>
+</div>
+</body>
+</html>

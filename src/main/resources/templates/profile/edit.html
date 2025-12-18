@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.w3.org/1999/xhtml"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Настройки профиля</title>
+    <style>
+        .password-field-group {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 10;
+        }
+
+        .password-toggle:hover {
+            color: var(--circus-blue);
+        }
+
+        .circus-profile-card {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--circus-red), var(--circus-yellow));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            margin: 0 auto 1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            width: 100%;
+            border-bottom: 2px solid #dee2e6;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+        }
+
+        .nav-tabs .nav-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: var(--circus-purple) !important; /* Фиолетовый всегда */
+            font-weight: 500;
+            padding: 15px 0;
+            margin: 0;
+            width: 100%;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tabs .nav-item:last-child .nav-link {
+            border-right: none;
+        }
+
+        .nav-tabs .nav-link:hover {
+            background-color: #e9ecef;
+            color: var(--circus-purple) !important; /* Остается фиолетовым */
+            border-bottom: 3px solid var(--circus-yellow);
+        }
+
+        .nav-tabs .nav-link.active {
+            background-color: white;
+            color: var(--circus-purple) !important; /* Тоже фиолетовый */
+            font-weight: 600;
+            border-bottom: 3px solid var(--circus-purple);
+            box-shadow: 0 -3px 10px rgba(184, 107, 255, 0.1);
+        }
+
+        .nav-tabs .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+
+        .tab-content {
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 1.5rem;
+            background-color: white;
+        }
+
+        .form-label.required:after {
+            content: " *";
+            color: #dc3545;
+        }
+
+        /* Улучшенный стиль для полей ввода с кнопками пароля */
+        .password-field-wrapper {
+            position: relative;
+        }
+
+        .password-field-wrapper .form-control {
+            padding-right: 45px;
+        }
+
+        /* Стиль для сообщений */
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+            border-left: 4px solid #17a2b8;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Заголовок -->
+    <div class="page-header-gradient">
+        <div class="page-header-content">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2">
+                        <span class="bg-white text-dark px-3 py-1 rounded-3 me-2">👤</span>
+                        Настройки профиля
+                    </h1>
+                    <p class="lead mb-0 opacity-90">
+                        Изменение логина и пароля учетной записи
+                    </p>
+                </div>
+                <a th:href="@{/dashboard}" class="btn btn-light btn-lg px-4">
+                    <i class="bi bi-arrow-left me-2"></i>На главную
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${param.passwordChanged}" class="alert alert-info alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <strong>Пароль успешно изменен!</strong> Пожалуйста, войдите с новым паролем.
+    </div>
+
+    <div th:if="${param.usernameChanged}" class="alert alert-info alert-dismissible fade show mt-3" role="alert">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <strong>Логин успешно изменен!</strong> Пожалуйста, войдите с новым логином.
+    </div>
+
+    <!-- Карточка профиля -->
+    <div class="circus-card circus-profile-card">
+        <div class="circus-header">
+            <h5 class="mb-0"><i class="bi bi-person-circle"></i> Основная информация</h5>
+        </div>
+        <div class="p-4">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <h4 th:text="${username}"></h4>
+                <p class="text-muted mb-4">
+                    <span sec:authorize="hasRole('ADMIN')" class="badge bg-danger">Администратор</span>
+                    <span sec:authorize="hasRole('MANAGER_PERSONNEL')" class="badge bg-success">Менеджер по персоналу</span>
+                    <span sec:authorize="hasRole('MANAGER_PLANNER')" class="badge bg-warning">Менеджер-планировщик</span>
+                </p>
+            </div>
+
+            <!-- Навигация по вкладкам -->
+            <ul class="nav nav-tabs mb-0" id="profileTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link"
+                            th:classappend="${activeTab == 'username' or activeTab == null} ? 'active' : ''"
+                            id="username-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#username-tab-pane"
+                            type="button"
+                            role="tab">
+                        <i class="bi bi-person-badge"></i> Изменить логин
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link"
+                            th:classappend="${activeTab == 'password'} ? 'active' : ''"
+                            id="password-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#password-tab-pane"
+                            type="button"
+                            role="tab">
+                        <i class="bi bi-key"></i> Изменить пароль
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Сообщения -->
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                <i class="bi bi-check-circle me-2"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Содержимое вкладок -->
+            <div class="tab-content" id="profileTabsContent">
+                <!-- Вкладка изменения логина -->
+                <div class="tab-pane fade"
+                     th:classappend="${activeTab == 'username' or activeTab == null} ? 'show active' : ''"
+                     id="username-tab-pane"
+                     role="tabpanel"
+                     tabindex="0">
+
+                    <form th:action="@{/profile/update-username}" method="post" th:object="${usernameDto}">
+                        <!-- Поле логина -->
+                        <div class="mb-4">
+                            <label for="username" class="form-label fw-bold required">
+                                <i class="bi bi-person-badge text-primary me-2"></i>
+                                Новый логин
+                            </label>
+                            <input type="text"
+                                   class="form-control circus-form-control"
+                                   id="username"
+                                   th:field="*{username}"
+                                   th:value="${username}"
+                                   required>
+                            <div class="form-text mt-2">
+                                <i class="bi bi-info-circle"></i>
+                                Логин используется для входа в систему (минимум 3 символа)
+                            </div>
+                            <div th:if="${#fields.hasErrors('username')}" class="text-danger small mt-2">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <span th:errors="*{username}"></span>
+                            </div>
+                        </div>
+
+                        <!-- Текущий пароль для логина -->
+                        <div class="mb-4">
+                            <label for="currentPassword" class="form-label fw-bold required">
+                                <i class="bi bi-key text-warning me-2"></i>
+                                Текущий пароль (для подтверждения)
+                            </label>
+                            <div class="password-field-wrapper">
+                                <input type="password"
+                                       class="form-control circus-form-control"
+                                       id="currentPassword"
+                                       th:field="*{currentPassword}"
+                                       placeholder="Введите текущий пароль для подтверждения"
+                                       required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('currentPassword')">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text mt-2">
+                                <i class="bi bi-shield-lock"></i>
+                                Для смены логина необходимо подтвердить текущий пароль
+                            </div>
+                            <div th:if="${#fields.hasErrors('currentPassword')}" class="text-danger small mt-2">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <span th:errors="*{currentPassword}"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                            <button type="submit" class="btn circus-btn-primary px-4 py-2">
+                                <i class="bi bi-check-circle me-2"></i> Сохранить логин
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Вкладка изменения пароля -->
+                <div class="tab-pane fade"
+                     th:classappend="${activeTab == 'password'} ? 'show active' : ''"
+                     id="password-tab-pane"
+                     role="tabpanel"
+                     tabindex="0">
+
+                    <form th:action="@{/profile/update-password}" method="post" th:object="${passwordDto}">
+                        <!-- Текущий пароль -->
+                        <div class="mb-4">
+                            <label for="currentPasswordForPassword" class="form-label fw-bold required">
+                                <i class="bi bi-key text-warning me-2"></i>
+                                Текущий пароль
+                            </label>
+                            <div class="password-field-wrapper">
+                                <input type="password"
+                                       class="form-control circus-form-control"
+                                       id="currentPasswordForPassword"
+                                       th:field="*{currentPassword}"
+                                       placeholder="Введите текущий пароль"
+                                       required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('currentPasswordForPassword')">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text mt-2">
+                                <i class="bi bi-shield-lock"></i>
+                                Для безопасности требуется подтвердить текущий пароль
+                            </div>
+                            <div th:if="${#fields.hasErrors('currentPassword')}" class="text-danger small mt-2">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <span th:errors="*{currentPassword}"></span>
+                            </div>
+                        </div>
+
+                        <!-- Новый пароль -->
+                        <div class="mb-4">
+                            <label for="newPassword" class="form-label fw-bold required">
+                                <i class="bi bi-key-fill text-success me-2"></i>
+                                Новый пароль
+                            </label>
+                            <div class="password-field-wrapper">
+                                <input type="password"
+                                       class="form-control circus-form-control"
+                                       id="newPassword"
+                                       th:field="*{newPassword}"
+                                       placeholder="Введите новый пароль (минимум 6 символов)"
+                                       required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('newPassword')">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text mt-2">
+                                <i class="bi bi-info-circle"></i>
+                                Пароль должен содержать не менее 6 символов
+                            </div>
+                            <div th:if="${#fields.hasErrors('newPassword')}" class="text-danger small mt-2">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <span th:errors="*{newPassword}"></span>
+                            </div>
+                        </div>
+
+                        <!-- Подтверждение пароля -->
+                        <div class="mb-4">
+                            <label for="confirmPassword" class="form-label fw-bold required">
+                                <i class="bi bi-key-fill text-primary me-2"></i>
+                                Подтверждение пароля
+                            </label>
+                            <div class="password-field-wrapper">
+                                <input type="password"
+                                       class="form-control circus-form-control"
+                                       id="confirmPassword"
+                                       th:field="*{confirmPassword}"
+                                       placeholder="Повторите новый пароль"
+                                       required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text mt-2">
+                                <i class="bi bi-check-circle"></i>
+                                Пароли должны совпадать
+                            </div>
+                            <div th:if="${#fields.hasErrors('confirmPassword')}" class="text-danger small mt-2">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <span th:errors="*{confirmPassword}"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                            <button type="submit" class="btn circus-btn-primary px-4 py-2">
+                                <i class="bi bi-check-circle me-2"></i> Сохранить пароль
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Информационное сообщение -->
+            <div class="alert alert-info mt-4">
+                <h6><i class="bi bi-shield-exclamation me-2"></i>Важная информация о безопасности:</h6>
+                <ul class="mb-0">
+                    <li><strong>После смены логина потребуется войти в систему заново</strong></li>
+                    <li><strong>После смены пароля потребуется войти в систему заново</strong></li>
+                    <li>Для изменения данных требуется подтвердить текущий пароль</li>
+                    <li>Пароль должен содержать не менее 6 символов</li>
+                    <li>Новый пароль не должен совпадать с текущим</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        // Функция для показа/скрытия пароля
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const toggleButton = input.parentNode.querySelector('.password-toggle');
+            const icon = toggleButton.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+
+        // Функция сброса формы логина
+        function resetUsernameForm() {
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('currentPassword');
+
+            if (usernameInput) {
+                usernameInput.value = usernameInput.getAttribute('data-original') || '[[${username}]]';
+            }
+
+            if (passwordInput) {
+                passwordInput.value = '';
+            }
+
+            // Скрываем ошибки валидации
+            const errorElements = document.querySelectorAll('.text-danger');
+            errorElements.forEach(el => el.style.display = 'none');
+        }
+
+        // Функция сброса формы пароля
+        function resetPasswordForm() {
+            const inputs = [
+                'currentPasswordForPassword',
+                'newPassword',
+                'confirmPassword'
+            ];
+
+            inputs.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.value = '';
+                }
+            });
+
+            // Скрываем ошибки валидации
+            const errorElements = document.querySelectorAll('.text-danger');
+            errorElements.forEach(el => el.style.display = 'none');
+        }
+
+        // Автоматическая активация вкладки
+        document.addEventListener('DOMContentLoaded', function() {
+            // Сохраняем оригинальный логин
+            const usernameInput = document.getElementById('username');
+            if (usernameInput) {
+                usernameInput.setAttribute('data-original', usernameInput.value || '[[${username}]]');
+            }
+
+            // Если есть ошибки валидации, показываем соответствующую вкладку
+            const usernameErrors = document.querySelector('#username-tab-pane .text-danger');
+            const passwordErrors = document.querySelector('#password-tab-pane .text-danger');
+
+            if (passwordErrors && passwordErrors.textContent.trim() !== '') {
+                const passwordTab = new bootstrap.Tab(document.getElementById('password-tab'));
+                passwordTab.show();
+            } else if (usernameErrors && usernameErrors.textContent.trim() !== '') {
+                const usernameTab = new bootstrap.Tab(document.getElementById('username-tab'));
+                usernameTab.show();
+            }
+
+            // Автоматический фокус на первое поле активной вкладки
+            setTimeout(() => {
+                const activePane = document.querySelector('.tab-pane.show.active');
+                if (activePane) {
+                    const firstInput = activePane.querySelector('input:not([type="hidden"])');
+                    if (firstInput) {
+                        firstInput.focus();
+                    }
+                }
+            }, 100);
+        });
+    </script>
+</div>
+</body>
+</html>
